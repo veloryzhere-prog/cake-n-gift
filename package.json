@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm --prefix project run dev",
-    "build": "npm --prefix project run build",
+    "build": "npm --prefix project ci --no-audit --no-fund && npm --prefix project run build",
     "lint": "npm --prefix project run lint",
     "preview": "npm --prefix project run preview",
     "typecheck": "npm --prefix project run typecheck",

@@ -26,6 +26,9 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://example.invalid
           VITE_SUPABASE_ANON_KEY: build-only-placeholder
+      - name: Verify Cloudflare Workers deployment configuration (dry run)
+        working-directory: .
+        run: npx --yes wrangler@4.171.1 deploy --dry-run --outdir /tmp/cng-worker-dry-run
       - name: Install browser test tooling
         run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - name: Install Chromium
