@@ -3,6 +3,7 @@ import { Clock, MapPin, Save, Store, Loader2, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/store/StoreContext';
 import BrandAssetsManager from '@/pages/admin/BrandAssetsManager';
+import LaunchReadiness from '@/components/admin/LaunchReadiness';
 
 type SettingsForm = {
   store_name: string; email: string; phone: string; whatsapp: string; address: string;
@@ -103,7 +104,7 @@ export default function AdminSettings() {
       <div className="mb-6"><h1 className="text-2xl font-bold text-gray-900">Store Settings</h1><p className="mt-1 text-sm text-gray-500">Changes are written to the store configuration and become available across the storefront after save.</p></div>
       {error && <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
       <div className="space-y-6">
-        <BrandAssetsManager />
+        <LaunchReadiness/><BrandAssetsManager />
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100"><h2 className="mb-4 flex items-center gap-2 font-bold text-gray-900"><Store className="h-5 w-5 text-green-600" />Store information</h2><div className="grid gap-3 sm:grid-cols-2">{renderInput('Store name', 'store_name', { required: true })}{renderInput('Store email', 'email', { type: 'email' })}{renderInput('Phone / caller number', 'phone', { required: true })}{renderInput('WhatsApp number', 'whatsapp')}{renderInput('Secondary phone', 'secondary_phone')}{renderInput('Swiggy storefront', 'swiggy_url', {type:'url'})}{renderInput('Zomato storefront', 'zomato_url', {type:'url'})}{renderInput('Instagram', 'instagram_url', {type:'url'})}{renderInput('Facebook', 'facebook_url', {type:'url'})}{renderInput('Address', 'address', { required: true })}{renderArea('Contact information', 'contact_information')}</div></section>
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100"><h2 className="mb-4 flex items-center gap-2 font-bold text-gray-900"><MapPin className="h-5 w-5 text-green-600" />Delivery area</h2><p className="mb-3 text-xs text-gray-500">Checkout uses these coordinates and the radius below—not address text—to determine delivery eligibility.</p><div className="grid gap-3 sm:grid-cols-2">{renderInput('Latitude', 'store_lat', { type: 'number', required: true })}{renderInput('Longitude', 'store_lng', { type: 'number', required: true })}{renderInput('Delivery radius (km)', 'delivery_radius_km', { type: 'number', required: true })}</div></section>
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100"><h2 className="mb-4 flex items-center gap-2 font-bold text-gray-900"><Clock className="h-5 w-5 text-green-600" />Store hours</h2><div className="grid gap-3 sm:grid-cols-2">{renderInput('Opening time', 'opening_time', { type: 'time', required: true })}{renderInput('Closing time', 'closing_time', { type: 'time', required: true })}</div></section>

@@ -233,9 +233,11 @@ export type StoreSettings = {
   whatsapp: string;
   address: string;
   opening_hours: string;
+  opening_time?: string | null;
+  closing_time?: string | null;
   delivery_radius_km: number;
-  store_lat: number;
-  store_lng: number;
+  store_lat: number | null;
+  store_lng: number | null;
   about_text: string;
   trust_statement: string;
   hero_image: string | null;

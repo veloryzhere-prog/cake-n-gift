@@ -10,3 +10,6 @@ Rotate any deployed credentials matching previously committed example values and
 
 ## Verification
 Run npm ci, npm run typecheck, npm run build and npm run verify:all-static in project/. Run browser and staging payment tests before deployment. No production database has been modified by this commit.
+
+## Launch safety
+The guarded first-time seed replaces known legacy homepage and image defaults and keeps direct ordering and unconfigured payment flags disabled. The store owner must review menu stock, rates, policies, hours, delivery settings and payment method before explicitly opening the shop. The admin readiness panel reads actual configuration and counts; it is not a substitute for integration and transaction testing. Re-running the seed does not reset published operational switches after the first brand conversion.

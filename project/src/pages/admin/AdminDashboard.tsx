@@ -248,7 +248,7 @@ export default function AdminDashboard() {
                   {topProducts.map((product) => (
                     <div key={product.id} className="admin-top-product-row">
                       {product.image ? <img src={product.image} alt="" loading="lazy" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}
-                      <span className="admin-product-copy"><strong>{product.name}</strong><small>{product.brand || 'Daily Shop'} · {formatPrice(product.price)}</small></span>
+                      <span className="admin-product-copy"><strong>{product.name}</strong><small>{product.brand || 'Cake n Gifts'} · {formatPrice(product.price)}</small></span>
                       <span className="admin-product-rating"><Star size={12} fill="currentColor" /> {Number(product.rating || 0).toFixed(1)}</span>
                     </div>
                   ))}

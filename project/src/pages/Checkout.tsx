@@ -47,6 +47,7 @@ export default function Checkout() {
   const codMinimum = Number(devSettings?.cod_min ?? 0);
   const codMaximum = Number(devSettings?.cod_max ?? 5000);
   const codEnabled = devSettings?.cod_enabled !== 'false';
+  const storeAccepting = devSettings?.store_status === 'open';
 
   const [newAddr, setNewAddr] = useState(() => {
     const pendingCoordinates = getPendingDeliveryCoordinates();
@@ -515,6 +516,7 @@ export default function Checkout() {
         ))}
       </div>
 
+      {!devSettingsLoading && !devSettingsError && !storeAccepting && <div role="status" className="mb-4 rounded-xl bg-orange-50 p-4 text-sm text-orange-900">{devSettings.store_status_message || 'Direct ordering is not available right now. Please contact the bakery.'}</div>}
       {orderError && (
         <div className="mb-4 flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
@@ -793,7 +795,7 @@ export default function Checkout() {
                   </button>
                   <button
                     onClick={placeOrder}
-                    disabled={placing || !codEnabled || devSettingsLoading || Boolean(devSettingsError)}
+                    disabled={placing || !storeAccepting || !codEnabled || devSettingsLoading || Boolean(devSettingsError)}
                     className="flex-1 rounded-xl bg-brand-green py-3 text-sm font-semibold text-white hover:bg-orange-800 disabled:opacity-50"
                   >
                     {placing ? (

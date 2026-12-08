@@ -26,6 +26,7 @@ export default function CartDrawer() {
   const total = cartSubtotal + deliveryFee;
   const remaining = Math.max(0, freeDeliveryThreshold - cartSubtotal);
 
+  const storeAccepting = settings.store_status === 'open';
   const handleCheckout = () => {
     setCartOpen(false);
     navigate('/checkout');
@@ -174,7 +175,7 @@ export default function CartDrawer() {
                   </div>
                 </div>
                 <p className="px-4 pb-2 text-xs text-gray-500">
-                  Apply eligible coupons during checkout. Discounts and final totals are verified by the store.
+                  {!settingsLoading && !settingsError && !storeAccepting ? (settings.store_status_message || 'Direct ordering is not available at the moment.') : 'Apply eligible coupons during checkout. Discounts and final totals are verified by the store.'}
                 </p>
 
                 {/* Actions */}
@@ -188,7 +189,7 @@ export default function CartDrawer() {
                   </Link>
                   <button
                     onClick={handleCheckout}
-                    disabled={settingsLoading || Boolean(settingsError)}
+                    disabled={settingsLoading || Boolean(settingsError) || !storeAccepting}
                     className="flex-1 rounded-xl btn-cta py-3 text-sm font-semibold shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Checkout
