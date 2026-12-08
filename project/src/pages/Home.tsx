@@ -235,10 +235,10 @@ export default function Home() {
   const legacyHeroTitle = 'Your Daily Needs. Delivered Fast.';
   const legacyHeroSubtitle = 'Groceries, fruits, vegetables and everyday essentials delivered to your doorstep.';
   const heroTitle = [legacyHeroTitle, 'Your neighborhood shop, at your fingertips'].includes(heroSection?.title || '')
-    ? 'Order something delicious.'
+    ? 'Good food. Great moods.'
     : heroSection?.title || 'Order something delicious.';
   const heroSubtitle = [legacyHeroSubtitle, 'Fresh essentials. Local delivery.'].includes(heroSection?.subtitle || '')
-    ? 'Made for every craving.'
+    ? 'A slice of happiness.'
     : heroSection?.subtitle || 'Made for every craving.';
   const heroDescription = heroSection?.description
     || 'From celebration cakes to cheesy pizzas and crispy burgers. Find your favourites and order from Cake n Gifts.';
@@ -289,7 +289,7 @@ export default function Home() {
       {(heroSection?.is_enabled ?? true) && (
         <section style={{ order: sectionOrder('hero', 1), ...motionStyleFor('hero') }} data-cms-section="hero" data-cms-motion-trigger={motionConfigFor('hero').trigger} data-studio-selected={isStudioPreview && previewSelectedId === 'hero' ? 'true' : 'false'} className="relative overflow-hidden bg-[#ffffff] px-4 py-5 sm:py-8">
           <div className="relative mx-auto max-w-7xl">
-            <div className="relative overflow-hidden rounded-[2rem] cng-hero bg-[#fff0df] ring-1 ring-[#f6d9bf]">
+            <div className="relative overflow-hidden rounded-[2rem] cng-hero cng-hero-v2 bg-[#fff0df] ring-1 ring-[#f6d9bf]">
               <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-orange-200/30 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-green-200/40 blur-3xl" />
               <div className="relative grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:px-12 lg:py-7">
@@ -326,7 +326,7 @@ export default function Home() {
                   </div>
                   <div className="mt-8 grid max-w-xl grid-cols-1 gap-2.5 sm:grid-cols-3">
                     {[
-                      { icon: MapPin, label: 'Service area', value: `Within ${Number.isFinite(radius) ? radius : 3} km` },
+                      { icon: MapPin, label: 'Service area', value: settings?.store_lat != null && settings?.store_lng != null ? `Within ${radius} km` : 'Confirm with store' },
                       { icon: Clock, label: 'Store hours', value: hours },
                       { icon: Banknote, label: 'Payment', value: codEnabled ? 'Cash on Delivery' : 'See checkout' },
                     ].map((item) => (
@@ -345,7 +345,7 @@ export default function Home() {
                   initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.45, delay: 0.12 }}
-                  className="relative mx-auto w-full max-w-xl"
+                  className="relative mx-auto w-full max-w-xl cng-hero-visual"
                 >
                   <div className="relative overflow-hidden rounded-[1.7rem] bg-white p-2 shadow-xl shadow-orange-900/10">
                     {activeHeroImageUrl ? (
@@ -808,7 +808,7 @@ export default function Home() {
                       <MapPin className="h-10 w-10 text-green-600" />
                     </div>
                     <p className="mt-3 text-sm font-medium text-gray-600">{address}</p>
-                    <p className="text-xs text-gray-400">Serving within {settings?.delivery_radius_km ?? 3} km radius</p>
+                    <p className="text-xs text-gray-400">{settings?.store_lat != null && settings?.store_lng != null ? `Serving within ${settings.delivery_radius_km} km` : 'Delivery area to be confirmed'}</p>
                   </div>
                 </div>
               </div>

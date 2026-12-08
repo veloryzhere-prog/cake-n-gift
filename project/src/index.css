@@ -636,3 +636,17 @@
 .cng-primary {background:#c4510b;color:#fff;}.cng-primary:disabled {opacity:.6;}.cng-secondary {border:1px solid #e1bda4;background:#fff;color:#a63e08;}
 @media(max-width:767px){.cng-promo-grid{grid-template-columns:repeat(3,minmax(210px,1fr));overflow:auto;scroll-snap-type:x mandatory;padding-bottom:5px;}.cng-promo{scroll-snap-align:start;min-height:140px;padding:14px;}.cng-promo h3{font-size:18px;}.cng-custom-intro,.cng-custom-grid{grid-template-columns:1fr;}.cng-custom-intro{padding:20px;}.cng-custom-intro img{max-height:180px;}.cng-form{padding:16px;}}
 @media(prefers-reduced-motion:reduce){.cng-promo,.cng-promo img{transition:none!important;transform:none!important;}}
+
+/* Food commerce refinement */
+.cng-hero-v2{background:linear-gradient(115deg,#fff5e9 0%,#ffe6cb 100%);border-radius:28px;}
+.cng-hero-v2 h1{letter-spacing:-.055em;}
+.cng-hero-visual img{filter:saturate(1.08);}
+.cng-section-heading{display:flex;justify-content:space-between;align-items:end;margin:0 0 14px;gap:16px;}
+.cng-section-heading span{font-size:10px;font-weight:800;letter-spacing:.15em;color:#a63e08;}
+.cng-section-heading h2{font-size:clamp(20px,2.6vw,28px);font-weight:800;letter-spacing:-.035em;color:#191919;}
+.cng-section-heading a{font-size:12px;font-weight:700;color:#a63e08;white-space:nowrap;}
+.cng-promo-offer{background:#fff0e9;color:#a63e08;}
+.cng-food-card{border:1px solid #eee;transition:box-shadow .2s,border-color .2s;}
+.cng-food-card:hover{border-color:#f3c7ac;box-shadow:0 12px 28px #4920000c;}
+.cng-veg-mini{display:inline-grid;place-items:center;color:#16803c;border:1px solid #16803c;line-height:1;width:12px;height:12px;font-size:8px;vertical-align:middle;margin-right:3px;}
+@media(max-width:640px){.cng-hero-v2{border-radius:20px;}.cng-hero-v2 h1{font-size:clamp(28px,8vw,40px);}.cng-section-heading h2{font-size:20px;}.cng-food-card .cng-card-buy{gap:5px;}.cng-food-card .cng-card-buy .btn-outline-cta{min-width:58px;}}

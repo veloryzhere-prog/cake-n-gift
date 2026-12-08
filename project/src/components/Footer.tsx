@@ -1,8 +1,13 @@
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, Clock, ShoppingBag, Truck, Banknote, Heart } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
+import { useStoreSettings } from '@/lib/useStoreConfig';
+import { CAKE_BUSINESS, safePartnerLink } from '@/lib/cakeBusiness';
 
 export default function Footer() {
+  const {settings} = useStoreSettings();
+  const phone = settings?.phone || CAKE_BUSINESS.phone;
+  const partners = [[ 'Swiggy', safePartnerLink(settings?.swiggy_url ?? CAKE_BUSINESS.swiggy,['swiggy.com']) ],['Zomato',safePartnerLink(settings?.zomato_url ?? CAKE_BUSINESS.zomato,['zomato.com'])],['Instagram',safePartnerLink(settings?.instagram_url ?? CAKE_BUSINESS.instagram,['instagram.com'])],['Facebook',safePartnerLink(settings?.facebook_url,['facebook.com'])]];
   const cols = [
     {
       title: 'Cake n Gifts',
@@ -59,13 +64,13 @@ export default function Footer() {
             <div className="mt-4 space-y-2 text-sm">
               <div className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 mt-0.5 text-green-400 shrink-0" />
-                <span>Near Prajapati Market, Jainamore, Bokaro, Jharkhand 829301</span>
+                <span>{settings?.address || CAKE_BUSINESS.address}</span>
               </div>
-              <a href="tel:+918252198090" className="flex items-center gap-2 hover:text-white">
-                <Phone className="h-4 w-4 text-green-400" /> 82521 98090
+              <a href={`tel:${phone.replace(/[^+0-9]/g,'')}`} className="flex items-center gap-2 hover:text-white">
+                <Phone className="h-4 w-4 text-green-400" /> {phone}
               </a>
               <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-green-400" /> Contact store for hours
+                <Clock className="h-4 w-4 text-green-400" /> {settings?.opening_hours || 'Contact store for hours'}
               </div>
             </div>
           </div>
@@ -86,7 +91,7 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="cng-partners mt-8"><a href="https://www.swiggy.com/city/bokaro/cake-n-gifts-jainamore-rest1218202" target="_blank" rel="noopener noreferrer">Order on Swiggy ↗</a><a href="https://www.zomato.com/hi/bokaro/cake-n-gifts-shop-bokaro-locality" target="_blank" rel="noopener noreferrer">Order on Zomato ↗</a><a href="https://www.instagram.com/cake_n_gifts_shop/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div>
+        <div className="cng-partners mt-8">{partners.map(([label,url])=>url ? <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a> : null)}</div>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 border-t border-gray-800 pt-6">
           <div className="flex items-center gap-2 text-sm text-gray-400">
             <ShoppingBag className="h-4 w-4 text-green-400" /> 100% vegetarian

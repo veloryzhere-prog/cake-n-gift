@@ -7,6 +7,7 @@ import { formatPrice, discountPercent } from '@/lib/utils';
 import type { Product } from '@/lib/types';
 import { fadeUp } from '@/lib/motion';
 import { MAX_CART_QUANTITY } from '@/lib/cartRules';
+import { foodImage } from '@/lib/foodBrand';
 
 export default function ProductCard({ product }: { product: Product }) {
   const { cart, addToCart, updateQty, toggleWishlist, isWishlisted } = useStore();
@@ -36,9 +37,9 @@ export default function ProductCard({ product }: { product: Product }) {
     >
       <Link to={`/products/${product.id}`} className="relative block">
         <div className="relative aspect-[4/3] overflow-hidden bg-[#fff4ec]">
-          {!imgError && product.image ? (
+          {!imgError && (product.image || foodImage(product.name)) ? (
             <img
-              src={product.image}
+              src={product.image || foodImage(product.name)}
               alt={product.name}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -85,7 +86,7 @@ export default function ProductCard({ product }: { product: Product }) {
           </h3>
         </Link>
         <p className="mt-1 truncate text-xs text-gray-500">
-          {product.unit} {product.brand && `· ${product.brand}`}
+          <span className="cng-veg-mini" aria-label="Vegetarian menu">●</span> {product.unit || '1 item'} {product.brand && `· ${product.brand}`}
         </p>
 
         <div className="mt-2 flex min-h-5 items-center gap-1.5">

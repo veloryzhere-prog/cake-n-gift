@@ -6,6 +6,7 @@ import BrandAssetsManager from '@/pages/admin/BrandAssetsManager';
 
 type SettingsForm = {
   store_name: string; email: string; phone: string; whatsapp: string; address: string;
+  secondary_phone: string; swiggy_url: string; zomato_url: string; instagram_url: string; facebook_url: string;
   opening_time: string; closing_time: string; delivery_radius_km: string; store_lat: string; store_lng: string;
   about_text: string; contact_information: string; offers_text: string; return_policy: string;
   refund_policy: string; delivery_policy: string; terms_text: string; privacy_policy: string;
@@ -13,7 +14,7 @@ type SettingsForm = {
 };
 
 const initialForm: SettingsForm = {
-  store_name: '', email: '', phone: '', whatsapp: '', address: '', opening_time: '07:00', closing_time: '22:00',
+  store_name: '', email: '', phone: '', whatsapp: '', address: '', opening_time: '', closing_time: '', secondary_phone: '', swiggy_url: '', zomato_url: '', instagram_url: '', facebook_url: '',
   delivery_radius_km: '3', store_lat: '', store_lng: '', about_text: '', contact_information: '', offers_text: '',
   return_policy: '', refund_policy: '', delivery_policy: '', terms_text: '', privacy_policy: '',
   order_tracking_information: '', help_center_information: '',
@@ -57,10 +58,12 @@ export default function AdminSettings() {
     const radius = Number(form.delivery_radius_km);
     const latitude = Number(form.store_lat);
     const longitude = Number(form.store_lng);
-    if (!Number.isFinite(radius) || radius <= 0 || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    if (!form.store_lat.trim() || !form.store_lng.trim() || !Number.isFinite(radius) || radius <= 0 || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
       setError('Enter a positive delivery radius and valid latitude/longitude coordinates.');
       return;
     }
+    if (!form.opening_time || !form.closing_time) { setError('Confirm opening and closing times before saving.'); return; }
+    for (const [label,value] of [['Swiggy',form.swiggy_url],['Zomato',form.zomato_url],['Instagram',form.instagram_url],['Facebook',form.facebook_url]]) { if (value && !/^https:\/\//i.test(value)) { setError(`${label} must be an HTTPS URL.`); return; } }
     setSaving(true);
     setError('');
     const payload = {
@@ -101,7 +104,7 @@ export default function AdminSettings() {
       {error && <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
       <div className="space-y-6">
         <BrandAssetsManager />
-        <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100"><h2 className="mb-4 flex items-center gap-2 font-bold text-gray-900"><Store className="h-5 w-5 text-green-600" />Store information</h2><div className="grid gap-3 sm:grid-cols-2">{renderInput('Store name', 'store_name', { required: true })}{renderInput('Store email', 'email', { type: 'email' })}{renderInput('Phone / caller number', 'phone', { required: true })}{renderInput('WhatsApp number', 'whatsapp')}{renderInput('Address', 'address', { required: true })}{renderArea('Contact information', 'contact_information')}</div></section>
+        <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100"><h2 className="mb-4 flex items-center gap-2 font-bold text-gray-900"><Store className="h-5 w-5 text-green-600" />Store information</h2><div className="grid gap-3 sm:grid-cols-2">{renderInput('Store name', 'store_name', { required: true })}{renderInput('Store email', 'email', { type: 'email' })}{renderInput('Phone / caller number', 'phone', { required: true })}{renderInput('WhatsApp number', 'whatsapp')}{renderInput('Secondary phone', 'secondary_phone')}{renderInput('Swiggy storefront', 'swiggy_url', {type:'url'})}{renderInput('Zomato storefront', 'zomato_url', {type:'url'})}{renderInput('Instagram', 'instagram_url', {type:'url'})}{renderInput('Facebook', 'facebook_url', {type:'url'})}{renderInput('Address', 'address', { required: true })}{renderArea('Contact information', 'contact_information')}</div></section>
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100"><h2 className="mb-4 flex items-center gap-2 font-bold text-gray-900"><MapPin className="h-5 w-5 text-green-600" />Delivery area</h2><p className="mb-3 text-xs text-gray-500">Checkout uses these coordinates and the radius below—not address text—to determine delivery eligibility.</p><div className="grid gap-3 sm:grid-cols-2">{renderInput('Latitude', 'store_lat', { type: 'number', required: true })}{renderInput('Longitude', 'store_lng', { type: 'number', required: true })}{renderInput('Delivery radius (km)', 'delivery_radius_km', { type: 'number', required: true })}</div></section>
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100"><h2 className="mb-4 flex items-center gap-2 font-bold text-gray-900"><Clock className="h-5 w-5 text-green-600" />Store hours</h2><div className="grid gap-3 sm:grid-cols-2">{renderInput('Opening time', 'opening_time', { type: 'time', required: true })}{renderInput('Closing time', 'closing_time', { type: 'time', required: true })}</div></section>
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100"><h2 className="mb-4 flex items-center gap-2 font-bold text-gray-900"><ShieldCheck className="h-5 w-5 text-green-600" />Customer-facing content</h2><div className="grid gap-4 sm:grid-cols-2">{renderArea('About information', 'about_text')}{renderArea('Offers information', 'offers_text')}{renderArea('Return policy', 'return_policy')}{renderArea('Refund policy', 'refund_policy')}{renderArea('Delivery policy', 'delivery_policy')}{renderArea('Terms', 'terms_text')}{renderArea('Privacy policy', 'privacy_policy')}{renderArea('Order tracking information', 'order_tracking_information')}{renderArea('Help center information', 'help_center_information')}</div></section>

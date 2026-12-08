@@ -5,7 +5,7 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 function validatePublicSupabaseConfig() {
   if (!url || !anonKey) {
-    throw new Error('The Daily Shop backend is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY for this environment.');
+    throw new Error('Cake n Gifts backend is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY for this environment.');
   }
   let parsed: URL;
   try {

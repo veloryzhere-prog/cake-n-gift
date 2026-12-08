@@ -1,15 +1,18 @@
 import { Phone, MapPin, Clock, MessageSquare, Send, MessageCircle, Navigation } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStoreSettings } from '@/lib/useStoreConfig';
+import { CAKE_BUSINESS, safePartnerLink } from '@/lib/cakeBusiness';
 
 export default function Contact() {
-  const { settings, loading } = useStoreSettings();
+  const { settings } = useStoreSettings();
 
   const phone = settings?.phone ?? '+91 82521 98090';
   const whatsapp = settings?.whatsapp ?? '';
   const address = settings?.address ?? 'Near Prajapati Market, Jainamore, Bokaro, Jharkhand 829301';
   const hours = settings?.opening_hours ?? 'Contact store for hours';
 
+  const secondary = settings?.secondary_phone || CAKE_BUSINESS.secondaryPhone;
+  const partners = [['Swiggy',safePartnerLink(settings?.swiggy_url ?? CAKE_BUSINESS.swiggy,['swiggy.com'])],['Zomato',safePartnerLink(settings?.zomato_url ?? CAKE_BUSINESS.zomato,['zomato.com'])],['Instagram',safePartnerLink(settings?.instagram_url ?? CAKE_BUSINESS.instagram,['instagram.com'])]];
   const waNumber = whatsapp.replace(/[^0-9]/g, '');
 
   return (
@@ -39,6 +42,8 @@ export default function Contact() {
                 <a href={`tel:${phone.replace(/\s/g, '')}`} className="mt-1 block text-sm text-gray-600 hover:text-green-700">
                   {phone}
                 </a>
+                <a href={`tel:${secondary.replace(/[^+0-9]/g,'')}`} className="mt-2 block text-sm text-gray-600">{secondary}</a>
+                {settings?.email && <a className="mt-2 block text-sm text-gray-600" href={`mailto:${settings.email}`}>{settings.email}</a>}
               </div>
             </div>
           </div>
@@ -63,7 +68,7 @@ export default function Contact() {
               <Clock className="mt-0.5 h-5 w-5 text-green-600 shrink-0" />
               <div>
                 <h3 className="font-semibold text-gray-900">Store Hours</h3>
-                <p className="mt-1 text-sm text-gray-600">Monday – Sunday: {hours}</p>
+                <p className="mt-1 text-sm text-gray-600">{hours}</p>
               </div>
             </div>
           </div>
@@ -100,7 +105,7 @@ export default function Contact() {
           <h3 className="mb-4 font-bold text-gray-900 flex items-center gap-2">
             <MessageSquare className="h-5 w-5 text-green-600" /> Send a Message
           </h3>
-          <div className="space-y-4"><p className="text-sm text-gray-600">Send a message using the existing Help Centre. Sign in to start a support conversation.</p><Link to="/help" className="btn-cta inline-flex items-center gap-2"><Send size={16}/> Open Help Centre</Link></div>
+          <div className="mb-5 flex flex-wrap gap-2">{partners.map(([name,url])=>url ? <a key={name} href={url} target="_blank" rel="noopener noreferrer" className="cng-secondary">{name} ↗</a>:null)}</div><div className="space-y-4"><p className="text-sm text-gray-600">Send a message using the existing Help Centre. Sign in to start a support conversation.</p><Link to="/help" className="btn-cta inline-flex items-center gap-2"><Send size={16}/> Open Help Centre</Link></div>
         </div>
       </div>
     </div>

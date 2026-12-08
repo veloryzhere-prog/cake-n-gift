@@ -239,6 +239,10 @@ export type StoreSettings = {
   hero_image: string | null;
   instagram_url: string | null;
   facebook_url: string | null;
+  secondary_phone?: string | null;
+  swiggy_url?: string | null;
+  zomato_url?: string | null;
+  email?: string | null;
 };
 
 export type LegalPage = {
