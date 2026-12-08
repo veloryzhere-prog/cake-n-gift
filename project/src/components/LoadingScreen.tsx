@@ -25,7 +25,7 @@ export default function LoadingScreen() {
       }}
     >
       <img
-        src="/ChatGPT_Image_Aug_15,_2026,_12_18_07_AM.png"
+        src="/cng/wordmark.svg"
         alt="Cake n Gifts"
         className="h-24 w-64 max-w-[80vw] object-contain"
       />

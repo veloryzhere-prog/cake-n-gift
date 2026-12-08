@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import type { Offer } from '@/lib/types';
 import { isCampaignCurrent, isCampaignReadyForStorefront, safeCampaignUrl, shouldShowCampaignPopup } from '@/lib/campaigns';
 import { useStore } from '@/store/StoreContext';
+import { getCookieConsent } from '@/components/CookieConsent';
 
 function CampaignLink({
   href,
@@ -75,6 +76,7 @@ export default function StorefrontMarketing() {
 
 
   const trackCampaignEvent = useCallback((campaign: Offer, eventType: 'impression' | 'click' | 'dismiss') => {
+    if (!getCookieConsent()?.marketing) return;
     const randomId = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
       : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (character) => {

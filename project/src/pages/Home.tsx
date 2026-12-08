@@ -236,10 +236,10 @@ export default function Home() {
   const legacyHeroSubtitle = 'Groceries, fruits, vegetables and everyday essentials delivered to your doorstep.';
   const heroTitle = [legacyHeroTitle, 'Your neighborhood shop, at your fingertips'].includes(heroSection?.title || '')
     ? 'Good food. Great moods.'
-    : heroSection?.title || 'Order something delicious.';
+    : heroSection?.title || 'Good food. Great moods.';
   const heroSubtitle = [legacyHeroSubtitle, 'Fresh essentials. Local delivery.'].includes(heroSection?.subtitle || '')
     ? 'A slice of happiness.'
-    : heroSection?.subtitle || 'Made for every craving.';
+    : heroSection?.subtitle || 'A slice of happiness.';
   const heroDescription = heroSection?.description
     || 'From celebration cakes to cheesy pizzas and crispy burgers. Find your favourites and order from Cake n Gifts.';
   const activeHeroImageUrl = heroSection?.image_url || heroImageUrl || '/cng/hero-food.webp';
@@ -435,11 +435,12 @@ export default function Home() {
                       to={`/category/${cat.slug}`}
                       className="group flex flex-col gap-2 text-center"
                     >
-                      <div className={`relative grid h-20 w-full place-items-center overflow-hidden rounded-full ${['bg-[#fff0e5]', 'bg-[#fce9eb]', 'bg-[#fff2e4]', 'bg-[#fff4df]'][i % 4]} ring-1 ring-black/[0.03] shadow-sm transition group-hover:shadow-md sm:h-28`}>
+                      <div className={`relative grid mx-auto h-20 w-20 place-items-center overflow-hidden rounded-full ${['bg-[#fff0e5]', 'bg-[#fce9eb]', 'bg-[#fff2e4]', 'bg-[#fff4df]'][i % 4]} ring-1 ring-black/[0.03] shadow-sm transition group-hover:shadow-md sm:h-28 sm:w-28`}>
                         {(cat.image || foodImage(cat.name)) ? (
                           <img
                             src={cat.image || foodImage(cat.name)}
-                            alt={cat.name}
+                            alt=""
+                            loading="lazy"
                             className="h-full w-full object-cover transition group-hover:scale-110"
                           />
                         ) : (

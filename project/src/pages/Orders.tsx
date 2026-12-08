@@ -8,17 +8,19 @@ import { formatPrice } from '@/lib/utils';
 import { useCatalog } from '@/lib/commerce';
 
 export default function Orders() {
-  const { userId, addToCart, cart, setCartOpen, showToast } = useStore();
+  const { userId, authReady, addToCart, cart, setCartOpen, showToast } = useStore();
   const { products, loading: catalogLoading, error: catalogError } = useCatalog();
   const repeat = (orderId: string) => {
     let added = 0, skipped = 0;
-    for (const line of items[orderId] || []) {
-      const product = products.find(p=>p.id === line.product_id);
+    const quantities = new Map<string,number>();
+    for (const line of items[orderId] || []) { if(line.product_id) quantities.set(line.product_id,(quantities.get(line.product_id)||0)+line.quantity); else skipped++; }
+    for (const [id,quantity] of quantities) {
+      const product = products.find(p=>p.id === id);
       if (!product) { skipped++; continue; }
       const existing = cart.find(c=>c.product.id===product.id)?.quantity || 0;
-      const qty = Math.min(line.quantity, Math.max(0,product.stock-existing));
+      const qty = Math.min(quantity, Math.max(0,Math.min(100,product.stock)-existing));
       if (qty>0) { addToCart(product,qty); added++; }
-      if(qty<line.quantity) skipped++;
+      if(qty<quantity) skipped++;
     }
     if(added) setCartOpen(true);
     if(skipped || !added) showToast(skipped?'Some items or quantities are no longer available. Review your basket.':'No items available to reorder.', 'error');
@@ -27,32 +29,33 @@ export default function Orders() {
   const [items, setItems] = useState<Record<string, OrderItem[]>>({});
   const [loading, setLoading] = useState(true);
 
+  const [loadedUser,setLoadedUser] = useState<string | null>(null);
+  const [loadError,setLoadError] = useState('');
+  const [retry,setRetry] = useState(0);
   useEffect(() => {
-    (async () => {
-      if (!userId) {
-        setLoading(false);
-        return;
-      }
-      const { data: ords } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
-      setOrders(ords || []);
-      if (ords && ords.length > 0) {
-        const allItems: Record<string, OrderItem[]> = {};
-        for (const o of ords) {
-          const { data: its } = await supabase
-            .from('order_items')
-            .select('*')
-            .eq('order_id', o.id);
-          allItems[o.id] = its || [];
+    let active = true;
+    setOrders([]); setItems({}); setLoadedUser(null); setLoadError(''); setLoading(true);
+    if (!authReady || !userId) { setLoading(false); return; }
+    void (async()=>{
+      try {
+        const {data: ords,error} = await supabase.from('orders').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(100);
+        if(error) throw error;
+        const list = (ords || []) as Order[];
+        let rows: OrderItem[]=[];
+        if(list.length){
+          const result = await supabase.from('order_items').select('*').in('order_id',list.map(o=>o.id));
+          if(result.error) throw result.error;
+          rows=(result.data || []) as OrderItem[];
         }
-        setItems(allItems);
-      }
-      setLoading(false);
+        if(!active)return;
+        const grouped: Record<string,OrderItem[]>={};
+        for(const row of rows)(grouped[row.order_id] ||= []).push(row);
+        setOrders(list);setItems(grouped);setLoadedUser(userId);
+      }catch(error){if(active){console.error('Order history load failed',error);setLoadError('Your order history could not be loaded. Please try again.');setLoadedUser(userId);}}
+      finally{if(active)setLoading(false);}
     })();
-  }, [userId]);
+    return ()=>{active=false;};
+  },[userId,authReady,retry]);
 
   const statusColors: Record<string, string> = {
     Pending: 'bg-brand-orange/20 text-brand-accent',
@@ -70,13 +73,13 @@ export default function Orders() {
       <p className="ds-eyebrow mb-2">Your order history</p>
       <h1 className="ds-page-heading mb-6">My Orders</h1>
 
-      {loading ? (
+      {!authReady || loading || (Boolean(userId) && loadedUser!==userId) ? (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="h-32 animate-pulse rounded-2xl bg-gray-100" />
           ))}
         </div>
-      ) : orders.length === 0 ? (
+      ) : !userId ? (<div className="surface rounded-2xl p-8 text-center"><p>Sign in to view your order history.</p><Link className="btn-cta inline-block mt-4 px-5 py-2 rounded-xl" to="/login" state={{from:'/orders'}}>Sign in</Link></div>) : loadError ? (<div role="alert" className="surface rounded-xl p-5 text-sm"><p>{loadError}</p><button className="mt-3 font-bold underline" onClick={()=>setRetry(n=>n+1)}>Try again</button></div>) : orders.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl bg-white py-16 text-center ring-1 ring-gray-100">
           <Package className="h-12 w-12 text-gray-300" />
           <h3 className="mt-4 font-semibold text-gray-800">No orders yet</h3>

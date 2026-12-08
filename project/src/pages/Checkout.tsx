@@ -55,7 +55,7 @@ export default function Checkout() {
       name: '',
       phone: '',
       address: '',
-      city: 'Bokaro Steel City',
+      city: 'Jainamore',
       state: 'Jharkhand',
       pincode: '',
       landmark: '',

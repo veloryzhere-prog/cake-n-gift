@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import InstallStoreApp from '@/components/InstallStoreApp';
 import { useEffect, useState } from 'react';
 import { User, Package, Heart, MapPin, Tag, Bell, Headphones, LogOut, ChevronRight, CheckCheck, BellOff } from 'lucide-react';
 import { useStore } from '@/store/StoreContext';
@@ -138,7 +139,7 @@ export default function Account() {
 
   return (
     <div className="ds-page mx-auto max-w-3xl px-4 py-7">
-      <p className="ds-eyebrow mb-2">Your Daily Shop</p>
+      <p className="ds-eyebrow mb-2">Your Cake n Gifts</p>
       <h1 className="ds-page-heading mb-6">My Account</h1>
       {profileError && (
         <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{profileError}</p>
@@ -157,6 +158,7 @@ export default function Account() {
         </div>
       </div>
 
+      <InstallStoreApp/>
       {/* Menu */}
       <div className="overflow-hidden rounded-2xl surface">
         {menuItems.map((item, i) => {

@@ -81,6 +81,7 @@ export default function Navbar() {
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
+                  aria-label="Search Cake n Gifts"
                   placeholder="Search cakes, pizzas, burgers, pastries…"
                   className="ds-input w-full bg-white py-2.5 pl-10 pr-4 text-sm"
                 />
@@ -162,7 +163,7 @@ export default function Navbar() {
           </div>
 
           {/* Nav links desktop */}
-          <nav className="hidden md:flex items-center gap-1 mt-2">
+          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-1 mt-2">
             {navLinks.map((l) => (
               <Link
                 key={l.to}
@@ -189,7 +190,8 @@ export default function Navbar() {
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search products..."
+                  aria-label="Search the food menu"
+                  placeholder="Search cakes, pizzas, burgers…"
                   className="ds-input w-full bg-white py-2.5 pl-10 pr-4 text-sm"
                 />
               </div>
@@ -226,7 +228,7 @@ export default function Navbar() {
 
       {/* Mobile bottom nav */}
       <nav aria-label="Mobile navigation" className="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-[55] flex items-center justify-around border-t border-gray-200 bg-white/95 backdrop-blur-md py-2 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
-        <NavLink to="/" end className={({ isActive }) => `flex min-w-12 flex-col items-center gap-0.5 ${isActive ? 'text-green-700' : 'text-gray-600'}`}>
+        <NavLink to="/" end className={({ isActive }) => `flex min-w-12 flex-col items-center gap-0.5 ${isActive ? 'text-brand-green' : 'text-gray-600'}`}>
           <Home className="h-5 w-5" />
           <span className="text-[10px] font-medium">Home</span>
         </NavLink>

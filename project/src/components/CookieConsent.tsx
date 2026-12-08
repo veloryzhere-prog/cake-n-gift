@@ -26,7 +26,7 @@ export function getCookieConsent(): ConsentState | null {
 export function CookieConsent() {
   const [show, setShow] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [analytics, setAnalytics] = useState(true);
+  const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const { page } = useLegalPage('cookies');
 

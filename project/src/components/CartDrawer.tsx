@@ -5,6 +5,8 @@ import { useStore } from '@/store/StoreContext';
 import { formatPrice } from '@/lib/utils';
 import { useDevSettings } from '@/lib/useStoreConfig';
 import { MAX_CART_QUANTITY } from '@/lib/cartRules';
+import BasketSuggestions from '@/components/BasketSuggestions';
+import { foodImage } from '@/lib/foodBrand';
 
 export default function CartDrawer() {
   const {
@@ -54,7 +56,7 @@ export default function CartDrawer() {
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-4">
               <div className="flex items-center gap-2">
                 <ShoppingBag className="h-5 w-5 text-green-600" />
-                <h2 id="cart-drawer-heading" className="font-bold text-gray-900">Your Cart</h2>
+                <h2 id="cart-drawer-heading" className="font-bold text-gray-900">Your basket</h2>
                 <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700">
                   {cart.length}
                 </span>
@@ -94,11 +96,11 @@ export default function CartDrawer() {
                   </div>
                 ) : remaining > 0 ? (
                   <div className="bg-green-50 px-4 py-2 text-center text-xs text-green-700">
-                    Add <span className="font-bold">{formatPrice(remaining)}</span> more for FREE delivery
+                    Add <span className="font-bold">{formatPrice(remaining)}</span> towards the standard free-delivery threshold
                   </div>
                 ) : (
                   <div className="bg-green-50 px-4 py-2 text-center text-xs font-medium text-green-700">
-                    ✓ You've unlocked FREE delivery!
+                    Standard free-delivery threshold reached. Final fees depend on your address.
                   </div>
                 )}
 
@@ -108,8 +110,8 @@ export default function CartDrawer() {
                     {cart.map((item) => (
                       <div key={item.product.id} className="flex gap-3 rounded-xl bg-gray-50 p-3">
                         <img
-                          src={item.product.image || ''}
-                          alt={item.product.name}
+                          src={item.product.image || foodImage(item.product.name) || '/cng/logo.webp'}
+                          alt={item.product.image ? item.product.name : 'Illustrative menu image'}
                           className="h-16 w-16 rounded-lg object-cover bg-white"
                         />
                         <div className="flex-1">
@@ -153,6 +155,7 @@ export default function CartDrawer() {
                       </div>
                     ))}
                   </div>
+                  <BasketSuggestions/>
                 </div>
 
                 {/* Summary */}
@@ -162,11 +165,11 @@ export default function CartDrawer() {
                     <span>{formatPrice(cartSubtotal)}</span>
                   </div>
                   <div className="flex justify-between text-sm text-gray-600">
-                    <span>Delivery Fee</span>
+                    <span>Estimated delivery fee</span>
                     <span>{settingsError ? 'Unavailable' : settingsLoading ? 'Checking…' : deliveryFee === 0 ? 'FREE' : formatPrice(deliveryFee)}</span>
                   </div>
                   <div className="flex justify-between border-t border-gray-100 pt-1.5 text-base font-bold text-gray-900">
-                    <span>Total</span>
+                    <span>Estimated total</span>
                     <span>{settingsError ? 'Unavailable' : settingsLoading ? 'Checking…' : formatPrice(total)}</span>
                   </div>
                 </div>

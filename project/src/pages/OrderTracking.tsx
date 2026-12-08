@@ -12,7 +12,7 @@ import { formatPrice } from '@/lib/utils';
 const TIMELINE = [
   { key: 'Pending', label: 'Order received', icon: CheckCircle2 },
   { key: 'Confirmed', label: 'Order Confirmed', icon: CheckCircle2 },
-  { key: 'Preparing', label: 'Store Preparing', icon: Package },
+  { key: 'Preparing', label: 'Kitchen preparing', icon: Package },
   { key: 'Packed', label: 'Packed', icon: Package },
   { key: 'Out for Delivery', label: 'On the way', icon: Truck },
   { key: 'Delivered', label: 'Delivered', icon: MapPin },
