@@ -1,0 +1,648 @@
+
+> vite-react-typescript-starter@0.0.0 verify:all-static
+> npm run verify:commerce && npm run verify:integrations && npm run verify:staff-admin && npm run verify:admin-entry && npm run verify:migrations && npm run verify:backend-foundation && npm run verify:edge-syntax && npm run verify:part2-docs && npm run test:http-contract && npm run verify:part1-architecture && npm run verify:part3 && npm run verify:part4 && npm run verify:part5 && npm run test:product-csv && npm run verify:part6 && npm run verify:part7 && npm run verify:part8 && npm run verify:part9-10 && npm run verify:part11
+
+
+> vite-react-typescript-starter@0.0.0 verify:commerce
+> npm run verify:inventory-migration && npm run verify:reservations
+
+
+> vite-react-typescript-starter@0.0.0 verify:inventory-migration
+> node scripts/verify-active-warehouse-migration.mjs
+
+Active-warehouse migration static checks passed (5 functions, trigger contracts, RPC permissions, lexical checks).
+Note: this is a static contract check, not PostgreSQL execution or a live Supabase integration test.
+
+> vite-react-typescript-starter@0.0.0 verify:reservations
+> node scripts/verify-inventory-reservations.mjs
+
+Inventory reservation static contract checks passed: 18/18
+1. reservation/coupon/idempotency tables exist
+2. reservation states, expiry and order-ledger retention constraints exist
+3. sellable stock excludes live held reservations and inactive warehouses
+4. inventory and warehouse triggers retain aggregate synchronization
+5. checkout request hashing and early replay lookup are present
+6. checkout reservation function is idempotent, service-role-only and supports zero-payable orders
+7. POS consumes unreserved stock and is idempotent
+8. legacy checkout and POS RPC signatures remain available
+9. preparation commits reservations and rejects incomplete/expired coverage
+10. cancellation and expiry release holds and restore committed stock once
+11. customer cancellation and admin transitions call integrated release/commit
+12. reservation expiry worker uses bounded batches and row-level skip locking
+13. stock adjustments and transfers protect reserved units
+14. checkout edge passes a stable idempotency key and uses new RPC
+15. checkout and POS clients retain request keys across identical retries
+16. expiry worker is secret protected and JWT verification is intentionally disabled
+17. migration has no duplicated SELECT token from edit regressions
+18. SQL lexical balance
+LIMITATION: static source checks are not PostgreSQL execution, concurrency testing, Deno execution or live Supabase verification.
+
+> vite-react-typescript-starter@0.0.0 verify:integrations
+> node scripts/verify-server-integrations.mjs
+
+Server integration static checks passed: 15/15
+LIMITATION: these checks do not invoke the provider, deploy the Edge Function, or verify live staff RLS/provider credentials.
+
+> vite-react-typescript-starter@0.0.0 verify:staff-admin
+> node scripts/verify-staff-admin.mjs
+
+PASS staff directory uses the guarded staff-access RPC and maps legacy_role into the existing UI model
+PASS staff search covers name, email, phone and vehicle
+PASS role and status filters are implemented
+PASS directory pagination is bounded
+PASS CSV export mitigates spreadsheet formula injection
+PASS current account cannot deactivate itself
+PASS legacy administrator accounts are guarded in the staff UI
+PASS status updates use audited database RBAC RPC
+PASS staff status result is checked before local state changes
+PASS creation retains the existing create-staff Edge Function contract
+PASS staff activation/deactivation permission is checked by the RPC
+PASS admin route uses database-backed admin.access permission
+PASS staff creation validates caller authorization with staff.invite
+PASS staff account creation keeps service credentials server-side
+Staff admin static checks passed: 14/14
+LIMITATION: these source checks do not replace browser, database RLS, or live Edge Function testing.
+
+> vite-react-typescript-starter@0.0.0 verify:admin-entry
+> node scripts/verify-admin-entry-reliability.mjs
+
+PASS Admin route and separate admin login route are registered
+PASS Admin route authorization still requires admin.access
+PASS RBAC lookup failures are stored as a visible access error
+PASS Access hydration releases the protected route before wishlist loading completes
+PASS ProtectedRoute reports RBAC failures rather than silently redirecting to the storefront
+PASS ProtectedRoute provides an explicit retry action
+PASS Admin login invokes the server-side admin-auth Edge Function
+PASS Edge Function requires server-side admin secrets and service credentials
+PASS RBAC migration defines the access context RPC
+PASS Netlify/Pages history fallback exists
+PASS Vercel history fallback exists
+PASS Admin setup guide documents the current code-entry flow and Edge Function secrets
+
+Admin entry reliability: 12/12 checks passed.
+
+> vite-react-typescript-starter@0.0.0 verify:migrations
+> node scripts/verify-migration-governance.mjs
+
+PASS Current migration inventory — 35 SQL files
+PASS Migrations have deterministic lexical order
+PASS Unique migration version: 20260814170553_create_grocery_schema.sql
+PASS Unique migration version: 20260814170645_add_sku_unique.sql
+PASS Unique migration version: 20260815103525_create_store_config_tables.sql
+PASS Unique migration version: 20260815120820_add_refund_and_cancellation.sql
+PASS Unique migration version: 20260815122050_expand_developer_links_veloryz.sql
+PASS Unique migration version: 20260815130553_create_developer_cms_tables.sql
+PASS Unique migration version: 20260815131134_create_image_management_system.sql
+PASS Unique migration version: 20260815141300_create_staff_table.sql
+PASS Unique migration version: 20260815142137_add_order_lifecycle_infrastructure.sql
+PASS Unique migration version: 20260815142232_create_rpc_functions.sql
+WARN SECURITY DEFINER review required: 20260815142232_create_rpc_functions.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20260815145121_fix_notifications_grants_and_reload_schema.sql
+PASS Unique migration version: 20260815145149_force_schema_reload.sql
+PASS Unique migration version: 20260815145203_fix_rpc_functions_schema.sql
+WARN SECURITY DEFINER review required: 20260815145203_fix_rpc_functions_schema.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20260817_add_admin_rls_policies.sql
+WARN Legacy migration filename retained: 20260817_add_admin_rls_policies.sql — do not rename after deployment; use timestamped filenames for new migrations
+PASS Unique migration version: 20260818000000_add_order_delivery_assignment.sql
+PASS Unique migration version: 20260818000100_add_unique_sku.sql
+PASS Unique migration version: 20260819000000_developer_access_rate_limit.sql
+PASS Unique migration version: 20260819000100_production_integrity_and_security.sql
+WARN SECURITY DEFINER review required: 20260819000100_production_integrity_and_security.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20260819000200_seed_whatsapp_settings.sql
+PASS Unique migration version: 20260819000300_fix_admin_read_policies.sql
+PASS Unique migration version: 20260820_seed_initial_admin.sql
+WARN Legacy migration filename retained: 20260820_seed_initial_admin.sql — do not rename after deployment; use timestamped filenames for new migrations
+PASS Unique migration version: 20261113121000_production_access_hardening.sql
+PASS Unique migration version: 20261113130000_storefront_marketing_campaigns.sql
+WARN SECURITY DEFINER review required: 20261113130000_storefront_marketing_campaigns.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20261113170000_validate_order_support_links.sql
+PASS Unique migration version: 20261114100000_first_party_commerce_operations.sql
+WARN SECURITY DEFINER review required: 20261114100000_first_party_commerce_operations.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20261114190000_homepage_hero_campaigns.sql
+PASS Unique migration version: 20261114202000_product_marketplace_import.sql
+PASS Unique migration version: 20261115103000_active_warehouse_inventory_integrity.sql
+WARN SECURITY DEFINER review required: 20261115103000_active_warehouse_inventory_integrity.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20261115120000_inventory_reservation_lifecycle.sql
+WARN SECURITY DEFINER review required: 20261115120000_inventory_reservation_lifecycle.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20261116100000_staff_rbac_and_access_control.sql
+PASS New migration filename convention: 20261116100000_staff_rbac_and_access_control.sql
+PASS Transactional wrapper: 20261116100000_staff_rbac_and_access_control.sql — BEGIN/COMMIT present
+WARN SECURITY DEFINER review required: 20261116100000_staff_rbac_and_access_control.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20261117031500_part_05_product_catalogue_merchandising.sql
+PASS New migration filename convention: 20261117031500_part_05_product_catalogue_merchandising.sql
+PASS Transactional wrapper: 20261117031500_part_05_product_catalogue_merchandising.sql — BEGIN/COMMIT present
+WARN SECURITY DEFINER review required: 20261117031500_part_05_product_catalogue_merchandising.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20261117143000_part_06_inventory_procurement_controls.sql
+PASS New migration filename convention: 20261117143000_part_06_inventory_procurement_controls.sql
+PASS Transactional wrapper: 20261117143000_part_06_inventory_procurement_controls.sql — BEGIN/COMMIT present
+WARN SECURITY DEFINER review required: 20261117143000_part_06_inventory_procurement_controls.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20261117170000_part_07_checkout_payments_finance.sql
+PASS New migration filename convention: 20261117170000_part_07_checkout_payments_finance.sql
+PASS Transactional wrapper: 20261117170000_part_07_checkout_payments_finance.sql — BEGIN/COMMIT present
+WARN SECURITY DEFINER review required: 20261117170000_part_07_checkout_payments_finance.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20261117190000_part_08_delivery_logistics.sql
+PASS New migration filename convention: 20261117190000_part_08_delivery_logistics.sql
+PASS Transactional wrapper: 20261117190000_part_08_delivery_logistics.sql — BEGIN/COMMIT present
+WARN SECURITY DEFINER review required: 20261117190000_part_08_delivery_logistics.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Unique migration version: 20261117200000_part_09_10_growth_storefront_studio.sql
+PASS New migration filename convention: 20261117200000_part_09_10_growth_storefront_studio.sql
+PASS Transactional wrapper: 20261117200000_part_09_10_growth_storefront_studio.sql — BEGIN/COMMIT present
+WARN TRUNCATE statement review required: 20261117200000_part_09_10_growth_storefront_studio.sql — manual approval and recovery plan required
+WARN SECURITY DEFINER review required: 20261117200000_part_09_10_growth_storefront_studio.sql — check identity, search_path, schema qualification and EXECUTE grants
+PASS Historical migration baseline is unchanged — all 29 pre-existing migration files remain present and unmodified by this workstream
+PASS Only the approved Part 03, Part 05–08 and Part 09–10 migrations were added — unexpected migration files require architecture review
+PASS Duplicate historical SKU migrations identified — keep both historical files immutable; review actual remote migration history before any future cleanup
+
+Migration governance: 52 passed, 0 failed, 16 review warnings.
+LIMITATION: static checks do not parse or execute PostgreSQL and do not establish which migrations were applied to a hosted project.
+
+> vite-react-typescript-starter@0.0.0 verify:backend-foundation
+> node scripts/verify-backend-foundation.mjs
+
+PASS Deployable Edge Function inventory — 14 functions
+PASS Shared Edge Function Supabase import mapping
+PASS Deno import map and lockfile version match — 2.57.4
+PASS Function import map: admin-auth — shared pinned SDK import map
+PASS Pinned SDK import used: admin-auth
+PASS Function import map: assign-order — shared pinned SDK import map
+PASS Pinned SDK import used: assign-order
+PASS Function import map: cancel-order — shared pinned SDK import map
+PASS Pinned SDK import used: cancel-order
+PASS Function import map: create-razorpay-order — shared pinned SDK import map
+PASS Pinned SDK import used: create-razorpay-order
+PASS Function import map: create-staff — shared pinned SDK import map
+PASS Pinned SDK import used: create-staff
+PASS Function import map: developer-auth — shared pinned SDK import map
+PASS Pinned SDK import used: developer-auth
+PASS Function import map: expire-order-reservations — shared pinned SDK import map
+PASS Pinned SDK import used: expire-order-reservations
+PASS Function import map: fetch-product-metadata — shared pinned SDK import map
+PASS Pinned SDK import used: fetch-product-metadata
+PASS Function import map: get-billing-orders — shared pinned SDK import map
+PASS Pinned SDK import used: get-billing-orders
+PASS Function import map: get-delivery-orders — shared pinned SDK import map
+PASS Pinned SDK import used: get-delivery-orders
+PASS Function import map: place-order — shared pinned SDK import map
+PASS Pinned SDK import used: place-order
+PASS Function import map: razorpay-webhook — shared pinned SDK import map
+PASS Pinned SDK import used: razorpay-webhook
+PASS Function import map: send-whatsapp — shared pinned SDK import map
+PASS Pinned SDK import used: send-whatsapp
+PASS Function import map: update-order-status — shared pinned SDK import map
+PASS Pinned SDK import used: update-order-status
+PASS Shared JSON and error response helpers
+PASS Request correlation contract
+PASS Bounded JSON body parser
+PASS Origin allow-list parser
+PASS WhatsApp function adopts shared HTTP contract and origin allow-list
+PASS WhatsApp authentication, database-backed active-staff permission and server-only provider secret retained
+PASS Reservation expiry worker adopts shared HTTP contract and constant-time secret check
+PASS Reservation worker keeps bounded batch and existing RPC contract
+PASS Migration governance command registered
+PASS Backend foundation command registered
+
+Backend foundation verification: 41 passed, 0 failed.
+LIMITATION: these are static source/configuration checks; they do not run Deno, deploy Edge Functions, connect to Supabase or execute PostgreSQL.
+
+> vite-react-typescript-starter@0.0.0 verify:edge-syntax
+> node scripts/verify-edge-syntax.mjs
+
+PASS supabase/functions/_shared/http.ts
+PASS supabase/functions/_shared/permissions.ts
+PASS supabase/functions/admin-auth/index.ts
+PASS supabase/functions/assign-order/index.ts
+PASS supabase/functions/cancel-order/index.ts
+PASS supabase/functions/create-razorpay-order/index.ts
+PASS supabase/functions/create-staff/index.ts
+PASS supabase/functions/developer-auth/index.ts
+PASS supabase/functions/expire-order-reservations/index.ts
+PASS supabase/functions/fetch-product-metadata/index.ts
+PASS supabase/functions/fetch-product-metadata/index_test.ts
+PASS supabase/functions/get-billing-orders/index.ts
+PASS supabase/functions/get-delivery-orders/index.ts
+PASS supabase/functions/place-order/index.ts
+PASS supabase/functions/razorpay-webhook/index.ts
+PASS supabase/functions/send-whatsapp/index.ts
+PASS supabase/functions/update-order-status/index.ts
+
+Edge TypeScript syntax: 17 passed, 0 failed (17 files).
+LIMITATION: syntax-only validation does not typecheck Deno globals, resolve remote/npm imports, execute functions or verify Supabase runtime behaviour.
+
+> vite-react-typescript-starter@0.0.0 verify:part2-docs
+> node scripts/verify-part-02.mjs
+
+PASS Required Part 02 document: docs/industrial/21-part-02-database-backend-foundation-index.md
+PASS Markdown fence balance: docs/industrial/21-part-02-database-backend-foundation-index.md
+PASS Required Part 02 document: docs/industrial/22-database-governance-and-schema-inventory.md
+PASS Markdown fence balance: docs/industrial/22-database-governance-and-schema-inventory.md
+PASS Required Part 02 document: docs/industrial/23-edge-function-and-api-contracts.md
+PASS Markdown fence balance: docs/industrial/23-edge-function-and-api-contracts.md
+PASS Required Part 02 document: docs/industrial/24-data-access-security-and-function-governance.md
+PASS Markdown fence balance: docs/industrial/24-data-access-security-and-function-governance.md
+PASS Required Part 02 document: docs/industrial/25-environment-integration-and-background-jobs.md
+PASS Markdown fence balance: docs/industrial/25-environment-integration-and-background-jobs.md
+PASS Required Part 02 document: docs/industrial/26-part-02-acceptance-and-open-blockers.md
+PASS Markdown fence balance: docs/industrial/26-part-02-acceptance-and-open-blockers.md
+PASS Required Part 02 document: docs/industrial/27-part-02-delivery-and-verification.md
+PASS Markdown fence balance: docs/industrial/27-part-02-delivery-and-verification.md
+PASS Part 02 scope statement: 29 SQL migration files
+PASS Part 02 scope statement: shared Edge Function HTTP contracts
+PASS Part 02 scope statement: No SQL migration was added
+PASS Part 02 scope statement: PostgreSQL and Edge Runtime verification pending
+PASS Incorrect nested developer-auth import map removed
+PASS All deployable Edge Functions use shared import map
+PASS Server-only integration secret boundary documented
+
+Part 02 document/source verification: 21 passed, 0 failed.
+LIMITATION: this checks documentation and source anchors only; it does not establish PostgreSQL or Edge Runtime execution.
+
+> vite-react-typescript-starter@0.0.0 test:http-contract
+> node --experimental-strip-types scripts/test-http-contract.mjs
+
+PASS success response carries request ID in body and header
+PASS JSON responses disable caching
+PASS error response preserves legacy string error and adds code
+PASS explicit retryability and error code are retained
+PASS bounded parser accepts JSON objects
+PASS bounded parser rejects malformed JSON
+PASS bounded parser rejects arrays and primitives
+PASS empty body is rejected by default and optionally accepted
+PASS bounded parser rejects oversized request body
+PASS origin parser normalizes valid HTTPS and local development origins
+PASS origin parser rejects insecure non-local origins
+PASS origin parser rejects paths and query strings
+PASS CORS reflects only an explicitly allowed origin
+PASS preflight responds 204 and carries request correlation
+
+Shared HTTP contract runtime tests: 14 passed, 0 failed.
+(node:2584) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> vite-react-typescript-starter@0.0.0 verify:part1-architecture
+> node scripts/verify-part-01-architecture.mjs
+
+PASS Required file: docs/industrial/13-part-01-product-strategy-and-system-architecture.md
+PASS Required file: docs/industrial/14-system-context-and-container-architecture.md
+PASS Required file: docs/industrial/15-domain-ownership-and-contracts.md
+PASS Required file: docs/industrial/16-business-operating-model-and-workflows.md
+PASS Required file: docs/industrial/17-architecture-decision-records.md
+PASS Required file: docs/industrial/18-part-01-acceptance-and-open-decisions.md
+PASS Required file: src/App.tsx
+PASS Required file: src/store/StoreContext.tsx
+PASS Required file: src/lib/auth.ts
+PASS Required file: src/components/ProtectedRoute.tsx
+PASS Required file: supabase/config.toml
+PASS Required file: supabase/migrations/20260814170553_create_grocery_schema.sql
+PASS Required file: supabase/migrations/20261114100000_first_party_commerce_operations.sql
+PASS Required file: supabase/migrations/20261115120000_inventory_reservation_lifecycle.sql
+PASS Required file: supabase/migrations/20261117190000_part_08_delivery_logistics.sql
+PASS Required file: supabase/migrations/20261117200000_part_09_10_growth_storefront_studio.sql
+PASS Required file: supabase/functions/place-order/index.ts
+PASS Required file: supabase/functions/expire-order-reservations/index.ts
+PASS Business model locked
+PASS Fulfilment model locked
+PASS Admin-first priority captured
+PASS Current and target states distinguished
+PASS Part exit gate documented
+PASS Markdown fence balance: docs/industrial/13-part-01-product-strategy-and-system-architecture.md
+PASS Markdown fence balance: docs/industrial/14-system-context-and-container-architecture.md
+PASS Mermaid diagram block: docs/industrial/14-system-context-and-container-architecture.md — 3 block(s)
+PASS Markdown fence balance: docs/industrial/15-domain-ownership-and-contracts.md
+PASS Mermaid diagram block: docs/industrial/15-domain-ownership-and-contracts.md — 1 block(s)
+PASS Markdown fence balance: docs/industrial/16-business-operating-model-and-workflows.md
+PASS Mermaid diagram block: docs/industrial/16-business-operating-model-and-workflows.md — 2 block(s)
+PASS Markdown fence balance: docs/industrial/17-architecture-decision-records.md
+PASS Markdown fence balance: docs/industrial/18-part-01-acceptance-and-open-decisions.md
+PASS Deployable Edge Function inventory — 14 directories contain index.ts
+PASS Function/helper directory inventory — 17 total directories, including the two preserved empty ERPNext placeholders and shared helpers
+PASS ERPNext placeholders remain empty and non-deployable — Both original placeholder directories are preserved without implementation
+PASS Current migration inventory — 35 SQL migration files
+
+Part 01 architecture verification: 36 passed, 0 failed.
+
+> vite-react-typescript-starter@0.0.0 verify:part3
+> node scripts/verify-part-03-rbac.mjs
+
+PASS RBAC migration exists, is transaction-wrapped and has balanced dollar-quote delimiters
+PASS Private schema is created and not exposed to client roles
+PASS access_roles has RLS enabled
+PASS access_permissions has RLS enabled
+PASS access_role_permissions has RLS enabled
+PASS staff_access_roles has RLS enabled
+PASS staff_permission_overrides has RLS enabled
+PASS admin_approval_requests has RLS enabled
+PASS RBAC tables do not allow direct Data API access
+PASS Legacy role identities are mapped without mutating staff.role
+PASS Existing staff are backfilled into role assignments
+PASS Permission evaluation requires an active staff record
+PASS Permission evaluation checks active roles and current grants
+PASS Per-staff allow/deny overrides take precedence over role grants
+PASS Authorization is derived from auth.uid, not user-editable metadata
+PASS Owner role grants the complete permission catalogue
+PASS Owner role permissions are protected from normal role editing
+PASS Last active owner cannot lose owner role
+PASS Last active owner cannot be deactivated
+PASS System administrator assignment is owner-only
+PASS System administrator deactivation is owner-only
+PASS System administrator permission overrides are owner-only
+PASS Self role changes and self permission overrides are blocked
+PASS Requester cannot approve their own approval request
+PASS Approval records explicitly do not execute underlying business actions
+PASS Sensitive order transition RPC is service-role only
+PASS Legacy broad staff policies are removed before scoped policies are created
+PASS Legacy order writes are removed from direct browser clients
+PASS Legacy broad customer/profile policies are removed
+PASS Legacy permissive refunds update policy is removed
+PASS Sensitive inventory and procurement RPCs are permission-guarded
+PASS POS and payment recording RPCs are permission-guarded
+PASS Dashboard delivery metric uses the RBAC delivery_operator role
+PASS Developer role retains existing workspace permissions but not owner governance
+PASS Admin routes use database-backed permission guards
+PASS Delivery route uses assigned-delivery permission
+PASS Developer route uses developer-access permission
+PASS PermissionGate supports single and any-permission checks
+PASS Client access context fails closed when RPC fails
+PASS Staff access UI uses role and per-person override RPCs
+PASS Staff directory RPC contract matches legacy-role adapter in the UI
+PASS Approval UI uses database request and review RPCs
+PASS Approval UI prevents self-review
+PASS Admin command palette filters by current permissions
+PASS Delivery login validates live database access context
+PASS Staff activation uses audited RPC, not direct is_active update
+PASS Edge permission helper checks caller JWT through DB RPC
+PASS Order assignment validates fulfilment permission and delivery role
+PASS Order status Edge Function checks current RBAC permissions
+PASS WhatsApp sender requires notifications.send and has no duplicate helper import
+PASS Billing orders Edge Function requires payments.read
+PASS Product metadata importer requires catalogue.update
+PASS Product metadata permission RPC carries the caller JWT
+PASS Creating a legacy admin/owner account requires staff.owner.assign
+
+Part 03 RBAC verification: 54 checks passed.
+
+> vite-react-typescript-starter@0.0.0 verify:part4
+> node scripts/verify-part-04-admin-control-centre.mjs
+
+PASS Part 04 follows the agreed admin design-system/control-centre WBS
+PASS Admin navigation is grouped into explicit workspaces
+PASS Navigation visibility is based on current permission context
+PASS Command palette supports Ctrl/Cmd+K and slash shortcut
+PASS Command dialog has modal semantics and keyboard focus containment
+PASS Admin shell provides a skip link and keyboard focus target
+PASS Sidebar collapse preference is persisted defensively
+PASS Global search is debounced and input length is bounded
+PASS Global product search requires catalogue.read
+PASS Global order search requires orders.read
+PASS Global customer search requires customers.read
+PASS Product global search uses parameterized per-column filters
+PASS Customer global search reuses the protected customer-summary RPC
+PASS Global record results deep-link into their matching workspaces
+PASS Saved views are bounded to 12 entries and short names
+PASS Saved views validate stored data before use
+PASS Saved views are scoped by module and user
+PASS Saved views disclose that storage is device-local
+PASS Orders workspace consumes global-search and status query parameters
+PASS Orders workspace supports saved views and 25-row pagination
+PASS Orders filters and saved-view application reset pagination
+PASS Product workspace consumes global-search deep links
+PASS Product workspace exposes saved filter/sort views
+PASS Product workspace retains paged list and bulk selection controls
+PASS Customer workspace consumes global-search deep links
+PASS Dashboard uses the existing snapshot RPC rather than invented demo data
+PASS Dashboard filters operational tasks by matching permissions
+PASS Dashboard renders a seven-day revenue trend with accessible description
+PASS Dashboard includes loading, failure, retry and empty states
+PASS Dashboard conditionally renders protected order/product panels
+PASS Design tokens are centralized under the admin shell
+PASS Design system includes responsive tablet/mobile breakpoints
+PASS Design system respects reduced-motion preferences
+PASS Saved-view and pagination styling is present
+PASS Part 04 documentation records source and data-security boundaries
+PASS Part 04 documentation records unverified build and staging gates
+
+Part 04 admin control-centre verification: 36 checks passed.
+
+> vite-react-typescript-starter@0.0.0 verify:part5
+> node scripts/verify-part-05-catalogue.mjs
+
+PASS Part 05 matches the approved product catalogue and merchandising WBS
+PASS Product lifecycle migration adds draft, published and archived states
+PASS Existing active/inactive status is backfilled without dropping compatibility fields
+PASS Product variants are separate from the legacy product purchase contract
+PASS Product and variant SKU/barcode duplicates are checked across both namespaces
+PASS Variant price, MRP, attributes and sort values have database constraints
+PASS Product media records capture alt text, MIME, size and dimensions
+PASS Direct catalogue writes also obey database-level media and collection size bounds
+PASS Media replacement is transactional and runs as SECURITY INVOKER
+PASS Collection save is transactional and does not bypass RLS
+PASS Collection creation and editing use separate create/update permissions
+PASS All newly introduced public catalogue tables have RLS enabled
+PASS Public collection reads are limited to published collections
+PASS Public variant and media reads require an active parent product
+PASS Staff catalogue reads and writes use Part 03 permission checks
+PASS Category hierarchy is optional and guarded against circular ancestry
+PASS Admin category editor supports parent selection
+PASS Admin product editor supports variants and prevents saving before variant load completes
+PASS Image uploads have a size bound and client-side resize/WebP fallback
+PASS Product media metadata includes dimensions after image processing
+PASS CSV import bounds file size, rows and columns and reports row-level errors
+PASS CSV importer does not overwrite existing products
+PASS CSV importer blocks stock writes to protect inventory movements
+PASS Catalogue CSV export omits stock and matches import master fields
+PASS Catalogue import preserves archived state and defaults new items to draft
+PASS Manual and rule-based product collections are implemented
+PASS Collections support bounded manual membership and deterministic rules
+PASS Admin collections screen is registered and permission gated
+PASS Public collection page is registered and published-only
+PASS Homepage features the published collection module
+PASS Product catalogue search includes descriptions and search keywords
+PASS Product detail applies custom SEO title and description
+PASS Part 05 documents record variant checkout boundary and no production claims
+PASS Part 05 has a staging acceptance and release gate checklist
+PASS Product and variant normalized identifier indexes preflight legacy case/whitespace duplicates
+PASS Variant replacement is atomic, bounded and runs as SECURITY INVOKER
+PASS Concurrent variant saves for the same product are serialized
+PASS Frontend saves variants through the atomic RPC rather than multiple row mutations
+PASS Product media RPC validates all payload rows before replacing metadata
+PASS Product editing reloads and preserves existing storage path and media metadata
+PASS Existing product image URLs are validated as HTTPS before saving
+PASS Rule collection keywords and manual collection order can be managed in admin
+PASS Mutation roles receive the minimal SELECT visibility required by PostgreSQL updates
+PASS Database RLS/grant and function-privilege pgTAP coverage is included
+
+Part 05 catalogue verification: 44 checks passed.
+
+> vite-react-typescript-starter@0.0.0 test:product-csv
+> node --experimental-strip-types tests/product-csv.test.mjs
+
+PASS template parses into one valid draft row
+PASS quoted commas, escaped quotes and embedded newlines are preserved
+PASS existing SKU and barcode duplicates are rejected case-insensitively
+PASS duplicates within the same import file are rejected
+PASS stock columns are rejected to protect the inventory movement ledger
+PASS image URLs must use HTTPS
+PASS unknown category names produce row-level feedback
+PASS MRP below selling price is rejected
+PASS archived lifecycle state survives an export/import cycle
+PASS malformed quote returns a fatal file-level error
+PASS row count is capped at 500
+PASS cell size is bounded
+PASS headers and data are parsed without a byte-order mark
+
+Product CSV tests: 13 passed.
+(node:2699) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> vite-react-typescript-starter@0.0.0 verify:part6
+> node scripts/verify-part-06-inventory.mjs
+
+PASS Part 06 migration is additive and transaction-wrapped
+PASS Supplier lead time, payment terms and minimum order value are constrained
+PASS Stock counts snapshot product balances for one active warehouse
+PASS Stock count entry requires inventory adjustment permission and nonnegative integers
+PASS Finalization is atomic, locked, complete-only and cannot be repeated
+PASS Count reconciliation writes balances, ledger movements and audit events
+PASS Physical stock count panel is mounted in the inventory admin screen and calls guarded RPCs
+PASS Stock count and lot tables have RLS and no direct client mutation grants
+PASS Lot traceability includes quantities, supplier, GRN reference and expiry bounds
+PASS Lot registration is procurement-permission gated and cannot over-allocate a goods receipt line
+PASS Reorder suggestions use a security-invoker view and do not mutate stock
+PASS Existing multi-warehouse, ledger and PO receipt foundation remains
+PASS Reservation lifecycle remains part of available-stock contract
+PASS Existing inventory and procurement admin screens remain registered in source
+PASS Part 03 permission catalogue retains inventory/procurement gates
+PASS Part 05 verifier remains in project
+PASS Part 06 documentation explicitly states production and lot-allocation gates
+
+Part 06 inventory verification: 17 checks passed.
+
+> vite-react-typescript-starter@0.0.0 verify:part7
+> node scripts/verify-part-07-payments.mjs
+
+PASS Part 07 migration is additive, transactional and non-destructive
+PASS Payment attempts bind customer, order, INR amount and unique idempotency key
+PASS Provider event table deduplicates webhook event IDs
+PASS Refund requests enforce positive amount, reason length and explicit review states
+PASS Customer refund RPC locks owned order and caps requests to paid unrefunded balance
+PASS Settlement RPC is service-role-only, amount-matched and idempotent
+PASS Successful capture creates transaction and marks order paid
+PASS Payment and refund tables have RLS and no direct client write access to attempts/events
+PASS Payment order endpoint authenticates customer and checks order ownership
+PASS Payment order endpoint calculates amount from trusted database order total
+PASS Payment provider secrets are server-only and provider API response is checked
+PASS Webhook verifies HMAC against raw body before parsing
+PASS Webhook matches internal attempt and provider order before settlement
+PASS Legacy checkout remains COD-only until online order lifecycle is explicitly enabled
+PASS Existing payment transaction ledger is reused rather than replaced
+
+Part 07 payment verification: 15 checks passed.
+
+> vite-react-typescript-starter@0.0.0 verify:part8
+> node scripts/verify-part-08-delivery.mjs
+
+PASS Part 08 migration is additive and transaction-wrapped
+PASS Delivery zones validate codes, fees, minimums and ETA ranges
+PASS Postal-code coverage is indexed and quote RPC is read-only
+PASS Shipment table enforces one shipment per order and bounded lifecycle
+PASS Tracking timeline stores source, customer visibility and event time
+PASS Proof of delivery stores verification metadata without storing OTP secrets
+PASS Delivery exceptions support constrained states and staff resolution
+PASS All Part 08 operational tables enable RLS
+PASS Customer shipment reads are restricted to their own order
+PASS Customer timeline reads are limited to customer-visible events
+PASS Shipment, timeline and exception tables are added idempotently to Supabase Realtime
+PASS Proof and exception data remain staff-only or assigned-partner scoped
+PASS Direct anonymous and authenticated writes to shipment records are revoked
+PASS Zone writes require fulfilment.manage through RLS
+PASS Shipment creation locks order, validates lifecycle and enforces HTTPS
+PASS Tracking event creation checks fulfilment or assigned-delivery permission
+PASS Exception reporting verifies order assignment and restricts exception codes
+PASS Exception resolution requires fulfilment permission
+PASS Proof recording requires out-for-delivery state and assigned partner or fulfilment manager
+PASS Delivery completion writes proof, timeline event and audit record atomically
+PASS Private RPC execution is revoked from PUBLIC and anon
+PASS Admin delivery workspace manages tracking, zones and exceptions
+PASS Driver dashboard records delivery proof and delivery exceptions
+PASS Customer order tracking displays live customer-visible delivery events
+PASS Order status Edge Function appends dispatch and delivered timeline events
+PASS Delivery partner endpoint returns shipment and ETA metadata
+PASS Migration governance allow-lists Part 08 without changing historical migrations
+PASS Checkout shows zone-specific fee, minimum and ETA and blocks unserviceable addresses
+PASS Order placement recomputes trusted product subtotal and enforces active zones server-side
+PASS pgTAP suite includes a matching assertion plan and role privilege coverage
+PASS Full static verification runs Part 08 checks
+
+Part 08 delivery verification: 31 checks passed.
+
+> vite-react-typescript-starter@0.0.0 verify:part9-10
+> node scripts/verify-part-09-10.mjs
+
+PASS Part 09–10 migration is transactional
+PASS Versioned CMS tables exist
+PASS CMS review and publication history exist
+PASS CMS revisions are protected by RLS
+PASS Public page resolution exposes only the published pointer
+PASS Page publication is permission-checked server-side
+PASS Exact-revision review is required before publishing
+PASS Draft saves use a permission-checked server function
+PASS Browser clients cannot mutate immutable page revisions directly
+PASS Publishing synchronizes the existing homepage renderer without dropping legacy rows
+PASS Legacy public homepage reads remain but direct browser writes are revoked
+PASS Published hero creative updates the existing managed image slot
+PASS Marketing placements and first-party campaign events are added
+PASS Internal placement registry is RLS-enabled and not directly exposed
+PASS Campaign events are bound to the actual campaign placement
+PASS Unimplemented placements are disabled rather than advertised as live
+PASS Campaign event writes are idempotent
+PASS Part 09–10 migration contains no table drops or truncation
+PASS Canonical visual Storefront Studio shell exists
+PASS Desktop, tablet and mobile preview controls exist
+PASS Canvas renders the actual storefront component tree in an isolated preview frame
+PASS Preview and inspector stay synchronized for click-to-edit draft changes
+PASS Allow-listed section library can add new blocks
+PASS Image slot media picker is wired to the existing media library records
+PASS Page version history and restore-as-new-draft workflow exist
+PASS Pending and approved revisions can be resumed after leaving the editor
+PASS Narrow-screen editor panels switch between sections, preview and inspector
+PASS Publisher-only roles can publish reviewed revisions without gaining edit controls
+PASS Save, review, approval and publish actions use backend contracts
+PASS Read-only users cannot change a draft through undo, redo or version restore
+PASS Draft isolation is communicated in the editor
+PASS Storefront renders saved section order, custom sections and draft hero media
+PASS Storefront Studio includes a dedicated animation inspector with saved settings
+PASS Animation timeline exposes per-section tracks and preview action
+PASS Published storefront applies saved motion timing and repeat settings
+PASS Scroll-triggered motion starts when a section enters view
+PASS Motion preview supports replay and reduced-motion accessibility
+PASS Campaign workspace includes supported placement and objective controls
+PASS Qualified campaign impression and click events are recorded
+PASS Secondary campaign impressions are counted only after viewability threshold
+PASS On-site visitor, signed-in customer and first-order audience presets are enforced
+PASS Marketing dashboard reports qualified impressions, clicks and CTR when event data is available
+PASS Developer and admin entry points use the same canonical Storefront Studio component
+PASS pgTAP coverage protects the versioned homepage publication boundary
+PASS Studio preview suppression does not change React hook order
+PASS Campaign event IDs remain valid UUIDs in fallback browsers
+PASS Popup dismissal is tracked for Escape, close button and backdrop dismissal
+
+Part 09–10 verification: 47 passed, 0 failed.
+LIMITATION: static source checks do not execute Supabase SQL, RLS policies, browser flows or live campaign attribution.
+
+> vite-react-typescript-starter@0.0.0 verify:part11
+> node scripts/verify-part-11-visual-builder.mjs
+
+PASS Visual builder route is registered for admin and developer
+PASS Visual builder is discoverable in admin navigation
+PASS Builder supports visual element library
+PASS Builder supports drag-position and layer reorder interactions
+PASS Builder exposes position, dimensions and alignment inspector
+PASS Builder has global theme controls
+PASS Builder has animation presets and triggers
+PASS Builder supports multiple editable ad slides
+PASS Draft saves preserve legacy homepage sections
+PASS Draft and review use existing permission-checked CMS RPCs
+PASS Storefront resolves only the published builder document
+PASS Published renderer uses real catalogue products
+PASS Reduced-motion accessibility is present
+
+Part 11 visual builder: 13 passed, 0 failed.

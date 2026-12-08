@@ -1,0 +1,84 @@
+project_id = "vgxdfjlqstpbtezxmxtq"
+
+[auth]
+site_url = "http://127.0.0.1:5174"
+additional_redirect_urls = [
+  "http://localhost:5174/auth/callback",
+  "http://127.0.0.1:5174/auth/callback"
+]
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+otp_length = 6
+
+[auth.email.template.confirmation]
+subject = "Verify your email for The Daily Shop"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.magic_link]
+subject = "Your sign-in code for The Daily Shop"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.recovery]
+subject = "Reset your The Daily Shop password"
+content_path = "./supabase/templates/recovery.html"
+
+# admin-auth and developer-auth perform their own access-code validation.
+# expire-order-reservations authenticates a trusted scheduler with a server secret.
+# All customer/staff functions retain Supabase JWT verification and validate roles.
+[functions.admin-auth]
+verify_jwt = false
+import_map = "./deno.json"
+
+[functions.developer-auth]
+verify_jwt = false
+import_map = "./deno.json"
+
+[functions.fetch-product-metadata]
+verify_jwt = true
+import_map = "./deno.json"
+
+[functions.expire-order-reservations]
+verify_jwt = false
+import_map = "./deno.json"
+
+[functions.send-whatsapp]
+verify_jwt = true
+import_map = "./deno.json"
+
+[functions.assign-order]
+verify_jwt = true
+import_map = "./deno.json"
+
+[functions.cancel-order]
+verify_jwt = true
+import_map = "./deno.json"
+
+[functions.create-staff]
+verify_jwt = true
+import_map = "./deno.json"
+
+[functions.get-billing-orders]
+verify_jwt = true
+import_map = "./deno.json"
+
+[functions.get-delivery-orders]
+verify_jwt = true
+import_map = "./deno.json"
+
+[functions.place-order]
+verify_jwt = true
+import_map = "./deno.json"
+
+[functions.update-order-status]
+verify_jwt = true
+import_map = "./deno.json"
+
+[functions.create-razorpay-order]
+verify_jwt = false
+import_map = "./deno.json"
+
+[functions.razorpay-webhook]
+verify_jwt = false
+import_map = "./deno.json"

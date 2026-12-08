@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const migration = read('supabase/migrations/20261116100000_staff_rbac_and_access_control.sql');
+const app = read('src/App.tsx');
+const accessUi = read('src/pages/admin/AdminAccess.tsx');
+const approvalsUi = read('src/pages/admin/AdminApprovals.tsx');
+const adminLayout = read('src/pages/admin/AdminLayout.tsx');
+const store = read('src/store/StoreContext.tsx');
+const deliveryLogin = read('src/pages/delivery/DeliveryLogin.tsx');
+const staffUi = read('src/pages/admin/AdminStaff.tsx');
+const dashboard = read('src/pages/admin/AdminDashboard.tsx');
+const permissionsHelper = read('supabase/functions/_shared/permissions.ts');
+const assignOrder = read('supabase/functions/assign-order/index.ts');
+const updateStatus = read('supabase/functions/update-order-status/index.ts');
+const whatsapp = read('supabase/functions/send-whatsapp/index.ts');
+const billing = read('supabase/functions/get-billing-orders/index.ts');
+const metadata = read('supabase/functions/fetch-product-metadata/index.ts');
+const createStaff = read('supabase/functions/create-staff/index.ts');
+
+let passed = 0;
+const check = (name, condition) => {
+  assert.ok(condition, `FAIL: ${name}`);
+  passed += 1;
+  console.log(`PASS ${name}`);
+};
+
+check('RBAC migration exists, is transaction-wrapped and has balanced dollar-quote delimiters', migration.trimStart().startsWith('BEGIN;') && migration.trimEnd().endsWith('COMMIT;') && (migration.match(/\$\$/g) || []).length % 2 === 0);
+check('Private schema is created and not exposed to client roles', /CREATE SCHEMA IF NOT EXISTS private/i.test(migration) && /REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated/i.test(migration));
+for (const table of ['access_roles','access_permissions','access_role_permissions','staff_access_roles','staff_permission_overrides','admin_approval_requests']) {
+  check(`${table} has RLS enabled`, new RegExp(`ALTER TABLE public\\.${table} ENABLE ROW LEVEL SECURITY`, 'i').test(migration));
+}
+check('RBAC tables do not allow direct Data API access', /REVOKE ALL ON TABLE public\.access_roles, public\.access_permissions,[\s\S]*?FROM PUBLIC, anon, authenticated/i.test(migration));
+check('Legacy role identities are mapped without mutating staff.role', /WHEN 'admin' THEN 'owner'[\s\S]*WHEN 'manager' THEN 'operations_manager'[\s\S]*WHEN 'delivery' THEN 'delivery_operator'[\s\S]*WHEN 'billing' THEN 'finance_manager'/i.test(migration));
+check('Existing staff are backfilled into role assignments', /INSERT INTO public\.staff_access_roles\(staff_id, role_key, assigned_by\)[\s\S]*FROM public\.staff s[\s\S]*ON CONFLICT \(staff_id, role_key\) DO NOTHING/i.test(migration));
+check('Permission evaluation requires an active staff record', /SELECT s\.is_active INTO v_active[\s\S]*IF NOT COALESCE\(v_active, false\) THEN[\s\S]*RETURN false/i.test(migration));
+check('Permission evaluation checks active roles and current grants', /JOIN public\.access_roles r ON r\.role_key = sr\.role_key AND r\.is_active IS TRUE[\s\S]*JOIN public\.access_role_permissions/i.test(migration));
+check('Per-staff allow/deny overrides take precedence over role grants', /SELECT o\.effect INTO v_override[\s\S]*IF FOUND THEN[\s\S]*RETURN v_override/i.test(migration));
+check('Authorization is derived from auth.uid, not user-editable metadata', /private\.staff_has_permission\(\(SELECT auth\.uid\(\)\), p_permission_key\)/i.test(migration) && !/raw_user_meta_data|user_metadata/i.test(migration));
+check('Owner role grants the complete permission catalogue', /INSERT INTO public\.access_role_permissions\(role_key, permission_key\)[\s\S]*SELECT 'owner', permission_key FROM public\.access_permissions/i.test(migration));
+check('Owner role permissions are protected from normal role editing', /IF p_role_key = 'owner' THEN RAISE EXCEPTION 'Owner permissions are protected'/i.test(migration));
+check('Last active owner cannot lose owner role', /last active owner cannot lose the owner role/i.test(migration));
+check('Last active owner cannot be deactivated', /last active owner cannot be deactivated/i.test(migration));
+check('System administrator assignment is owner-only', migration.includes("IF (('system_admin' = ANY(v_before)) OR v_has_system_admin) AND NOT public.has_permission('staff.owner.assign')") && /system administrator assignments/i.test(migration));
+check('System administrator deactivation is owner-only', /v_system_admin AND NOT public\.has_permission\('staff\.owner\.assign'\)/i.test(migration));
+check('System administrator permission overrides are owner-only', /role_key = 'system_admin'\)[\s\S]*?NOT public\.has_permission\('staff\.owner\.assign'\)/i.test(migration));
+check('Self role changes and self permission overrides are blocked', /p_staff_id = auth\.uid\(\)[\s\S]*?cannot change your own access roles/i.test(migration) && /cannot override your own permissions/i.test(migration));
+check('Requester cannot approve their own approval request', /v_request\.requested_by = auth\.uid\(\) THEN RAISE EXCEPTION 'A requester cannot approve their own request'/i.test(migration));
+check('Approval records explicitly do not execute underlying business actions', /Approved records do not execute the underlying business operation/i.test(migration));
+check('Sensitive order transition RPC is service-role only', /REVOKE ALL ON FUNCTION public\.transition_order_status\([\s\S]*?FROM PUBLIC, anon, authenticated/i.test(migration) && /GRANT EXECUTE ON FUNCTION public\.transition_order_status\([\s\S]*?TO service_role/i.test(migration));
+check('Legacy broad staff policies are removed before scoped policies are created', /DROP POLICY.*ON public\.staff/i.test(migration) && /staff_self_or_authorized_read/i.test(migration));
+check('Legacy order writes are removed from direct browser clients', /REVOKE INSERT, UPDATE, DELETE ON public\.orders FROM anon, authenticated/i.test(migration));
+check('Legacy broad customer/profile policies are removed', /DROP POLICY IF EXISTS "operators_manage_profiles" ON public\.profiles/i.test(migration) && /profiles_manage_rbac/i.test(migration));
+check('Legacy permissive refunds update policy is removed', /DROP POLICY IF EXISTS "update_refunds" ON public\.refund_requests/i.test(migration) && /refunds_update_approved/i.test(migration));
+check('Sensitive inventory and procurement RPCs are permission-guarded', /apply_inventory_adjustment[\s\S]*?inventory\.adjust/i.test(migration) && /create_purchase_order[\s\S]*?procurement\.manage/i.test(migration));
+check('POS and payment recording RPCs are permission-guarded', /create_pos_sale_idempotent[\s\S]*?pos\.use/i.test(migration) && /record_order_payment[\s\S]*?payments\.record/i.test(migration));
+check('Dashboard delivery metric uses the RBAC delivery_operator role', /'deliveryBoys',[\s\S]*?staff_access_roles[\s\S]*?delivery_operator/i.test(migration));
+check('Developer role retains existing workspace permissions but not owner governance', /\('developer','system\.developer_tools\.access'\)[\s\S]*\('developer','catalogue\.read'\)[\s\S]*\('developer','inventory\.read'\)[\s\S]*\('developer','orders\.read'\)/i.test(migration) && !/\('developer','staff\.owner\.assign'\)/i.test(migration));
+check('Admin routes use database-backed permission guards', /requiredPermission="admin\.access"/.test(app) && /PermissionGate permission="staff\.permissions\.manage"/.test(app));
+check('Delivery route uses assigned-delivery permission', /requiredPermission="delivery\.read_assigned"/.test(app));
+check('Developer route uses developer-access permission', /requiredPermission="system\.developer_tools\.access"/.test(app));
+check('PermissionGate supports single and any-permission checks', /anyPermission/.test(read('src/components/PermissionGate.tsx')));
+check('Client access context fails closed when RPC fails', /setPermissions\(\[\]\)/.test(store) && /accessError/.test(store));
+check('Staff access UI uses role and per-person override RPCs', /admin_get_access_matrix/.test(accessUi) && /admin_assign_staff_roles/.test(accessUi) && /admin_set_staff_permission_override/.test(accessUi) && /admin_clear_staff_permission_override/.test(accessUi));
+check('Staff directory RPC contract matches legacy-role adapter in the UI', /legacy_role text/.test(migration) && /Array<Omit<StaffMember, 'role'> & \{ legacy_role: string \}>/.test(staffUi) && /role: legacy_role/.test(staffUi));
+check('Approval UI uses database request and review RPCs', /admin_create_approval_request/.test(approvalsUi) && /admin_review_approval_request/.test(approvalsUi));
+check('Approval UI prevents self-review', /item\.requested_by === userId/.test(approvalsUi));
+check('Admin command palette filters by current permissions', /visibleNavigationItems/.test(adminLayout) && /authorizedItems/.test(adminLayout));
+check('Delivery login validates live database access context', /get_my_access_context/.test(deliveryLogin) && /delivery\.read_assigned/.test(deliveryLogin));
+check('Staff activation uses audited RPC, not direct is_active update', /admin_set_staff_active/.test(staffUi) && !/from\(['"]staff['"]\)\.update\(\{\s*is_active/.test(staffUi));
+check('Edge permission helper checks caller JWT through DB RPC', /has_permission/.test(permissionsHelper) && /\.rpc\(['"]has_permission['"]/.test(permissionsHelper));
+check('Order assignment validates fulfilment permission and delivery role', /hasPermission\(userClient, "fulfilment\.manage"\)/.test(assignOrder) && /delivery_operator/.test(assignOrder));
+check('Order status Edge Function checks current RBAC permissions', /hasAnyPermission\(userClient, requiredPermissions\)/.test(updateStatus));
+check('WhatsApp sender requires notifications.send and has no duplicate helper import', /hasPermission\(authClient, "notifications\.send"\)/.test(whatsapp) && (whatsapp.match(/import \{ hasPermission \}/g) || []).length === 1);
+check('Billing orders Edge Function requires payments.read', /hasPermission\(userClient, 'payments\.read'\)/.test(billing));
+check('Product metadata importer requires catalogue.update', /hasPermission\(userClient, "catalogue\.update"\)/.test(metadata));
+check('Product metadata permission RPC carries the caller JWT', metadata.includes("global: { headers: { Authorization: `Bearer ${token}` } }"));
+check('Creating a legacy admin/owner account requires staff.owner.assign', createStaff.includes("if (role === 'admin')") && createStaff.includes('canAssignOwner = await hasPermission(userClient, "staff.owner.assign")'));
+
+console.log(`\nPart 03 RBAC verification: ${passed} checks passed.`);

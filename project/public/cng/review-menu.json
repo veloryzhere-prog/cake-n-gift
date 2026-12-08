@@ -1,0 +1,230 @@
+[
+  {
+    "category": "Pizza",
+    "name": "Classic Pizza",
+    "price": 100,
+    "sku": "CNG-001"
+  },
+  {
+    "category": "Pizza",
+    "name": "Capsicum Pizza",
+    "price": 100,
+    "sku": "CNG-002"
+  },
+  {
+    "category": "Pizza",
+    "name": "Veg Cheese Pizza",
+    "price": 100,
+    "sku": "CNG-003"
+  },
+  {
+    "category": "Pizza",
+    "name": "Special Pizza",
+    "price": 120,
+    "sku": "CNG-004"
+  },
+  {
+    "category": "Pizza",
+    "name": "Paneer Cheese Pizza",
+    "price": 120,
+    "sku": "CNG-005"
+  },
+  {
+    "category": "Pizza",
+    "name": "Corn Pizza",
+    "price": 140,
+    "sku": "CNG-006"
+  },
+  {
+    "category": "Pizza",
+    "name": "Paneer Brust Pizza",
+    "price": 140,
+    "sku": "CNG-007"
+  },
+  {
+    "category": "Pizza",
+    "name": "Corn Cheese Pizza",
+    "price": 150,
+    "sku": "CNG-008"
+  },
+  {
+    "category": "Pizza",
+    "name": "Peppy Paneer Pizza",
+    "price": 160,
+    "sku": "CNG-009"
+  },
+  {
+    "category": "Pizza",
+    "name": "Margharita Pizza",
+    "price": 160,
+    "sku": "CNG-010"
+  },
+  {
+    "category": "Pizza",
+    "name": "Double Layer Pizza",
+    "price": 160,
+    "sku": "CNG-011"
+  },
+  {
+    "category": "Pizza",
+    "name": "Farmhouse Pizza",
+    "price": 160,
+    "sku": "CNG-012"
+  },
+  {
+    "category": "Pizza",
+    "name": "Paneer 65 Pizza",
+    "price": 180,
+    "sku": "CNG-013"
+  },
+  {
+    "category": "Pizza",
+    "name": "Tandoori Paneer Pizza",
+    "price": 180,
+    "sku": "CNG-014"
+  },
+  {
+    "category": "Pizza",
+    "name": "Paneer Chilli Pizza",
+    "price": 180,
+    "sku": "CNG-015"
+  },
+  {
+    "category": "Pizza",
+    "name": "Paneer Makhani Pizza",
+    "price": 180,
+    "sku": "CNG-016"
+  },
+  {
+    "category": "Burgers",
+    "name": "Veg Burger",
+    "price": 45,
+    "sku": "CNG-017"
+  },
+  {
+    "category": "Burgers",
+    "name": "Veg Crispy Burger",
+    "price": 50,
+    "sku": "CNG-018"
+  },
+  {
+    "category": "Burgers",
+    "name": "Cheese Burger",
+    "price": 55,
+    "sku": "CNG-019"
+  },
+  {
+    "category": "Burgers",
+    "name": "Kurkure Burger",
+    "price": 60,
+    "sku": "CNG-020"
+  },
+  {
+    "category": "Burgers",
+    "name": "Paneer Crispy Burger",
+    "price": 60,
+    "sku": "CNG-021"
+  },
+  {
+    "category": "Burgers",
+    "name": "Pizza Burger",
+    "price": 65,
+    "sku": "CNG-022"
+  },
+  {
+    "category": "Burgers",
+    "name": "Maharaja Burger",
+    "price": 70,
+    "sku": "CNG-023"
+  },
+  {
+    "category": "Sandwiches",
+    "name": "Veg Cheese Sandwich",
+    "price": 40,
+    "sku": "CNG-024"
+  },
+  {
+    "category": "Sandwiches",
+    "name": "Corn Cheese Sandwich",
+    "price": 45,
+    "sku": "CNG-025"
+  },
+  {
+    "category": "Sandwiches",
+    "name": "Paneer Cheese Sandwich",
+    "price": 50,
+    "sku": "CNG-026"
+  },
+  {
+    "category": "Sandwiches",
+    "name": "Mushroom Cheese Sandwich",
+    "price": 50,
+    "sku": "CNG-027"
+  },
+  {
+    "category": "Sandwiches",
+    "name": "Extra Cheese Sandwich",
+    "price": 50,
+    "sku": "CNG-028"
+  },
+  {
+    "category": "Sandwiches",
+    "name": "Butter Grill Sandwich",
+    "price": 60,
+    "sku": "CNG-029"
+  },
+  {
+    "category": "Pastries",
+    "name": "Chocolate Pastry",
+    "price": 30,
+    "sku": "CNG-030"
+  },
+  {
+    "category": "Pastries",
+    "name": "White Forest Pastry",
+    "price": 30,
+    "sku": "CNG-031"
+  },
+  {
+    "category": "Pastries",
+    "name": "Butter Scotch Pastry",
+    "price": 30,
+    "sku": "CNG-032"
+  },
+  {
+    "category": "Pastries",
+    "name": "Red Velvet Pastry",
+    "price": 35,
+    "sku": "CNG-033"
+  },
+  {
+    "category": "Pastries",
+    "name": "Chocolate Pudding",
+    "price": 30,
+    "sku": "CNG-034"
+  },
+  {
+    "category": "Pastries",
+    "name": "Butter Scotch Pudding",
+    "price": 30,
+    "sku": "CNG-035"
+  },
+  {
+    "category": "Patties",
+    "name": "Veg Patties",
+    "price": 25,
+    "sku": "CNG-036"
+  },
+  {
+    "category": "Patties",
+    "name": "Paneer Patties",
+    "price": 30,
+    "sku": "CNG-037"
+  },
+  {
+    "category": "Patties",
+    "name": "Cheese Patties",
+    "price": 40,
+    "sku": "CNG-038"
+  }
+]

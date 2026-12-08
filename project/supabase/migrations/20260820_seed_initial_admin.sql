@@ -1,0 +1,20 @@
+-- SETUP MIGRATION: Initial Admin Account
+-- MANUAL STEP REQUIRED:
+-- 
+-- 1. Create an auth account via the signup page with email and password
+-- 2. Go to Supabase Dashboard → Authentication → Users and copy the user UUID
+-- 3. Replace 'YOUR_ADMIN_USER_UUID_HERE' below with the actual UUID
+-- 4. Run this script in the SQL editor, or uncomment and adjust the INSERT statement
+--
+-- IMPORTANT: This must be done AFTER:
+-- - The account is created via auth.users (signup page)
+-- - You have the actual UUID from Supabase auth.users table
+--
+-- Example: If your user UUID is '550e8400-e29b-41d4-a716-446655440000', the statement would be:
+-- INSERT INTO staff (id, email, full_name, phone, role, is_active)
+-- VALUES ('550e8400-e29b-41d4-a716-446655440000', 'admin@thedailyshop.in', 'Admin', '+91XXXXXXXXXX', 'admin', true)
+-- ON CONFLICT(id) DO NOTHING;
+
+-- Uncomment and modify the line below with your actual UUID:
+-- INSERT INTO staff (id, email, full_name, phone, role, is_active)
+-- VALUES ('YOUR_ADMIN_USER_UUID_HERE', 'admin@thedailyshop.in', 'Admin User', '+919999999999', 'admin', true);

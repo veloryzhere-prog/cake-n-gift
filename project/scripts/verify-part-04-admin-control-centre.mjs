@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const layout = read('src/pages/admin/AdminLayout.tsx');
+const dashboard = read('src/pages/admin/AdminDashboard.tsx');
+const orders = read('src/pages/admin/AdminOrders.tsx');
+const products = read('src/pages/admin/AdminProducts.tsx');
+const customers = read('src/pages/admin/AdminCustomers.tsx');
+const savedViews = read('src/components/admin/SavedViewsBar.tsx');
+const css = read('src/index.css');
+const wbs = read('docs/industrial/03-industrial-work-breakdown.md');
+const docs = read('docs/industrial/34-part-04-admin-design-system-and-control-centre.md');
+const gates = read('docs/industrial/35-part-04-verification-and-open-gates.md');
+
+let passed = 0;
+const check = (name, condition) => {
+  assert.ok(condition, `FAIL: ${name}`);
+  passed += 1;
+  console.log(`PASS ${name}`);
+};
+
+check('Part 04 follows the agreed admin design-system/control-centre WBS', /PART 04 — Admin design system and control centre/i.test(wbs));
+check('Admin navigation is grouped into explicit workspaces', ['Commerce operations', 'Catalogue & stock', 'Storefront & growth', 'Customers & insight', 'Administration'].every((label) => layout.includes(label)));
+check('Navigation visibility is based on current permission context', /item\.permission \? hasPermission\(item\.permission\)/.test(layout) && /visibleNavigationGroups/.test(layout));
+check('Command palette supports Ctrl/Cmd+K and slash shortcut', /event\.metaKey \|\| event\.ctrlKey/.test(layout) && /event\.key === '\/'/.test(layout));
+check('Command dialog has modal semantics and keyboard focus containment', /role="dialog"/.test(layout) && /aria-modal="true"/.test(layout) && /handleCommandDialogKeyDown/.test(layout));
+check('Admin shell provides a skip link and keyboard focus target', /admin-skip-link/.test(layout) && /id="admin-main" tabIndex=\{-1\}/.test(layout));
+check('Sidebar collapse preference is persisted defensively', /tds_admin_sidebar_collapsed/.test(layout) && /localStorage\.setItem/.test(layout));
+check('Global search is debounced and input length is bounded', /window\.setTimeout\(async \(\) =>/.test(layout) && /slice\(0, 80\)/.test(layout));
+check('Global product search requires catalogue.read', /canSearchProducts = hasPermission\('catalogue\.read'\)/.test(layout));
+check('Global order search requires orders.read', /canSearchOrders = hasPermission\('orders\.read'\)/.test(layout));
+check('Global customer search requires customers.read', /canSearchCustomers = hasPermission\('customers\.read'\)/.test(layout));
+check('Product global search uses parameterized per-column filters', /ilike\('name'/.test(layout) && /ilike\('sku'/.test(layout) && /ilike\('barcode'/.test(layout) && !/\.or\(`name\.ilike/.test(layout));
+check('Customer global search reuses the protected customer-summary RPC', /rpc\('get_customer_summaries'/.test(layout));
+check('Global record results deep-link into their matching workspaces', /\/admin\/products\?q=/.test(layout) && /\/admin\/orders\?q=/.test(layout) && /\/admin\/customers\?q=/.test(layout));
+check('Saved views are bounded to 12 entries and short names', /MAX_SAVED_VIEWS = 12/.test(savedViews) && /MAX_VIEW_NAME = 32/.test(savedViews));
+check('Saved views validate stored data before use', /Array\.isArray\(parsed\)/.test(savedViews) && /typeof item\.id === 'string'/.test(savedViews) && /item\.value && typeof item\.value === 'object'/.test(savedViews));
+check('Saved views are scoped by module and user', /tds_admin_saved_views:\$\{scope\}:\$\{userId \|\| 'signed-out'\}/.test(savedViews));
+check('Saved views disclose that storage is device-local', /Saved on this device/.test(savedViews));
+check('Orders workspace consumes global-search and status query parameters', /searchParams\.get\('q'\)/.test(orders) && /searchParams\.get\('status'\)/.test(orders));
+check('Orders workspace supports saved views and 25-row pagination', /SavedViewsBar/.test(orders) && /ORDERS_PAGE_SIZE = 25/.test(orders) && /pageOrders = filtered\.slice/.test(orders));
+check('Orders filters and saved-view application reset pagination', /setCurrentPage\(1\)/.test(orders) && /onApply=\{\(view\)/.test(orders));
+check('Product workspace consumes global-search deep links', /searchParams\.get\('q'\)/.test(products) && /setSearch\(query\)/.test(products));
+check('Product workspace exposes saved filter/sort views', /SavedViewsBar/.test(products) && /categoryFilter, statusFilter, sortBy/.test(products));
+check('Product workspace retains paged list and bulk selection controls', /PRODUCT_PAGE_SIZE = 25/.test(products) && /selectedIds/.test(products) && /downloadProductsCsv/.test(products));
+check('Customer workspace consumes global-search deep links', /searchParams\.get\('q'\)/.test(customers) && /p_search: query/.test(customers));
+check('Dashboard uses the existing snapshot RPC rather than invented demo data', /rpc\('get_dashboard_snapshot'\)/.test(dashboard) && !/Math\.random\(\)/.test(dashboard));
+check('Dashboard filters operational tasks by matching permissions', /visible: canReadOrders/.test(dashboard) && /visible: canReadInventory/.test(dashboard) && /operationalTasks\.filter\(\(task\) => task\.visible\)/.test(dashboard));
+check('Dashboard renders a seven-day revenue trend with accessible description', /getLastSevenDays/.test(dashboard) && /role="img" aria-label=\{`Revenue over the last seven days/.test(dashboard));
+check('Dashboard includes loading, failure, retry and empty states', /admin-chart-skeleton/.test(dashboard) && /role="alert"/.test(dashboard) && /Try again/.test(dashboard) && /No recent orders found/.test(dashboard));
+check('Dashboard conditionally renders protected order/product panels', /canReadOrders && \(/.test(dashboard) && /canReadProducts && \(/.test(dashboard));
+check('Design tokens are centralized under the admin shell', /\.admin-shell\s*\{[\s\S]*--admin-/.test(css));
+check('Design system includes responsive tablet/mobile breakpoints', /@media \(max-width: 1100px\)/.test(css) && /@media \(max-width: 760px\)/.test(css) && /@media \(max-width: 480px\)/.test(css));
+check('Design system respects reduced-motion preferences', /@media \(prefers-reduced-motion: reduce\)/.test(css));
+check('Saved-view and pagination styling is present', /\.admin-saved-views/.test(css) && /\.admin-pagination/.test(css));
+check('Part 04 documentation records source and data-security boundaries', /No database schema migration was added/.test(docs) && /RLS\/RPC authorization remains authoritative/.test(docs));
+check('Part 04 documentation records unverified build and staging gates', /dependency-backed TypeScript check\/build/.test(gates) && /staging/.test(gates));
+
+console.log(`\nPart 04 admin control-centre verification: ${passed} checks passed.`);

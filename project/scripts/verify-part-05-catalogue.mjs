@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const wbs = read('docs/industrial/03-industrial-work-breakdown.md');
+const migration = read('supabase/migrations/20261117031500_part_05_product_catalogue_merchandising.sql');
+const products = read('src/pages/admin/AdminProducts.tsx');
+const variants = read('src/components/admin/ProductVariantsEditor.tsx');
+const csv = read('src/lib/productCsv.ts');
+const importDialog = read('src/components/admin/ProductCsvImportDialog.tsx');
+const commerce = read('src/lib/commerce.ts');
+const categories = read('src/pages/admin/AdminCategories.tsx');
+const collections = read('src/pages/admin/AdminCollections.tsx');
+const collectionPage = read('src/pages/Collection.tsx');
+const home = read('src/pages/Home.tsx');
+const detail = read('src/pages/ProductDetail.tsx');
+const app = read('src/App.tsx');
+const layout = read('src/pages/admin/AdminLayout.tsx');
+const docs = read('docs/industrial/36-part-05-product-catalogue-and-merchandising.md');
+const gates = read('docs/industrial/37-part-05-verification-and-open-gates.md');
+const dbTests = read('supabase/tests/part_05_catalogue_rls.test.sql');
+
+let passed = 0;
+const check = (name, condition) => { assert.ok(condition, `FAIL: ${name}`); passed += 1; console.log(`PASS ${name}`); };
+
+check('Part 05 matches the approved product catalogue and merchandising WBS', /PART 05 — Product catalogue and merchandising/i.test(wbs));
+check('Product lifecycle migration adds draft, published and archived states', /catalogue_status IN \('draft', 'published', 'archived'\)/.test(migration) && /sync_product_catalogue_status/.test(migration));
+check('Existing active/inactive status is backfilled without dropping compatibility fields', /CASE WHEN is_active IS TRUE THEN 'published' ELSE 'draft' END/.test(migration) && /NEW\.is_active :=/.test(migration));
+check('Product variants are separate from the legacy product purchase contract', /CREATE TABLE IF NOT EXISTS public\.product_variants/.test(migration) && /not independently purchasable yet/.test(variants));
+check('Product and variant SKU/barcode duplicates are checked across both namespaces', /prevent_duplicate_catalogue_identifiers/.test(migration) && /product_variants v/.test(migration) && /pg_advisory_xact_lock/.test(migration));
+check('Variant price, MRP, attributes and sort values have database constraints', /product_variants_attributes_object/.test(migration) && /product_variants_mrp_gte_price/.test(migration) && /product_variants_sort_order_nonnegative/.test(migration));
+check('Product media records capture alt text, MIME, size and dimensions', /CREATE TABLE IF NOT EXISTS public\.product_media/.test(migration) && /file_size_bytes bigint/.test(migration) && /width integer/.test(migration) && /height integer/.test(migration));
+check('Direct catalogue writes also obey database-level media and collection size bounds', /product_media_size_bounded/.test(migration) && /product_media_dimensions_bounded/.test(migration) && /product_collections_rule_object CHECK[\s\S]*pg_column_size\(rule_definition\) <= 4096/.test(migration));
+check('Media replacement is transactional and runs as SECURITY INVOKER', /FUNCTION public\.replace_product_media/.test(migration) && /SECURITY INVOKER/.test(migration) && /REVOKE ALL ON FUNCTION public\.replace_product_media/.test(migration));
+check('Collection save is transactional and does not bypass RLS', /FUNCTION public\.save_product_collection/.test(migration) && /SECURITY INVOKER/.test(migration) && /REVOKE ALL ON FUNCTION public\.save_product_collection/.test(migration));
+check('Collection creation and editing use separate create/update permissions', /IF p_id IS NULL THEN[\s\S]*has_permission\('catalogue\.create'\)[\s\S]*ELSE[\s\S]*has_permission\('catalogue\.update'\)/.test(migration) && /product_collection_items_staff_insert[\s\S]*has_permission\('catalogue\.create'\) OR public\.has_permission\('catalogue\.update'\)/.test(migration));
+check('All newly introduced public catalogue tables have RLS enabled', ['product_variants', 'product_media', 'product_collections', 'product_collection_items'].every((table) => migration.includes(`ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY`)));
+check('Public collection reads are limited to published collections', /product_collections_public_read[\s\S]*catalogue_status = 'published'/.test(migration));
+check('Public variant and media reads require an active parent product', /product_variants_public_read[\s\S]*p\.is_active IS TRUE/.test(migration) && /product_media_public_read[\s\S]*p\.is_active IS TRUE/.test(migration));
+check('Staff catalogue reads and writes use Part 03 permission checks', /has_any_permission\(ARRAY\[[^\]]*'catalogue\.read'/.test(migration) && /has_permission\('catalogue\.update'\)/.test(migration) && /has_permission\('catalogue\.publish'\)/.test(migration));
+check('Category hierarchy is optional and guarded against circular ancestry', /ADD COLUMN IF NOT EXISTS parent_id/.test(migration) && /prevent_category_parent_cycles/.test(migration) && /circular hierarchy/.test(migration));
+check('Admin category editor supports parent selection', /Parent category \(optional\)/.test(categories) && /parent_id: form\.parent_id/.test(categories));
+check('Admin product editor supports variants and prevents saving before variant load completes', /ProductVariantsEditor/.test(products) && /variantsLoadError/.test(products) && /variantsLoading \|\| Boolean\(variantsLoadError\)/.test(products));
+check('Image uploads have a size bound and client-side resize/WebP fallback', /MAX_IMAGE_FILE_SIZE = 5 \* 1024 \* 1024/.test(products) && /createImageBitmap/.test(products) && /canvas\.toBlob/.test(products) && /1800/.test(products));
+check('Product media metadata includes dimensions after image processing', /width: image\.width, height: image\.height/.test(products) && /p_items: images/.test(commerce));
+check('CSV import bounds file size, rows and columns and reports row-level errors', /MAX_ROWS = 500/.test(csv) && /MAX_COLUMNS = 30/.test(csv) && /row\.errors/.test(importDialog));
+check('CSV importer does not overwrite existing products', /create only valid new products\. Existing items are never overwritten/.test(importDialog) && /await saveProduct\(/.test(importDialog));
+check('CSV importer blocks stock writes to protect inventory movements', /Stock columns are not imported/.test(csv) && /Use Inventory/.test(importDialog));
+check('Catalogue CSV export omits stock and matches import master fields', /round-trip compatible/.test(products) && /Search Keywords/.test(products) && !/Low Stock Threshold/.test(products));
+check('Catalogue import preserves archived state and defaults new items to draft', /statusValue === 'archived' \? 'archived' : 'draft'/.test(csv) && /catalogue_status: 'draft'/.test(products));
+check('Manual and rule-based product collections are implemented', /collection_type text NOT NULL DEFAULT 'manual'/.test(migration) && /collection_type === 'rule'/.test(collections));
+check('Collections support bounded manual membership and deterministic rules', /at most 200 products/.test(migration) && /matchesRule/.test(collectionPage) && /rule_definition/.test(collectionPage));
+check('Admin collections screen is registered and permission gated', /path="collections" element=\{<PermissionGate permission="catalogue\.read">/.test(app) && /\/admin\/collections/.test(layout));
+check('Public collection page is registered and published-only', /\/collections\/:slug/.test(app) && /getPublishedCollection\(slug\)/.test(collectionPage));
+check('Homepage features the published collection module', /getPublishedCollections/.test(home) && /Explore collections/.test(home));
+check('Product catalogue search includes descriptions and search keywords', /p\.search_keywords/.test(read('src/pages/Products.tsx')) && /p\.description/.test(read('src/pages/Products.tsx')));
+check('Product detail applies custom SEO title and description', /product\.seo_title/.test(detail) && /product\.seo_description/.test(detail));
+check('Part 05 documents record variant checkout boundary and no production claims', /Parts 06–07/.test(docs) && /No live database migration was applied/.test(docs));
+check('Part 05 has a staging acceptance and release gate checklist', /cross-table SKU\/barcode concurrency/.test(gates) && /RLS negative tests/.test(gates));
+
+
+check('Product and variant normalized identifier indexes preflight legacy case/whitespace duplicates', /Part 05 preflight failed: duplicate normalized product SKUs/.test(migration) && /idx_products_catalogue_sku_normalized_unique/.test(migration) && /idx_products_catalogue_barcode_normalized_unique/.test(migration));
+check('Variant replacement is atomic, bounded and runs as SECURITY INVOKER', /FUNCTION public\.save_product_variants\(p_product_id uuid, p_variants jsonb\)/.test(migration) && /SECURITY INVOKER/.test(migration) && /A product can have at most 30 variants/.test(migration) && /REVOKE ALL ON FUNCTION public\.save_product_variants/.test(migration));
+check('Concurrent variant saves for the same product are serialized', /daily-shop:product-variants:' \|\| p_product_id::text/.test(migration));
+check('Frontend saves variants through the atomic RPC rather than multiple row mutations', /rpc\('save_product_variants'/.test(commerce) && !/from\('product_variants'\)\s*\.update/.test(commerce));
+check('Product media RPC validates all payload rows before replacing metadata', /Validate the entire payload before deleting existing metadata/.test(migration) && /Each product image must have a valid HTTPS URL/.test(migration) && /Product image file size must not exceed 5 MB/.test(migration));
+check('Product editing reloads and preserves existing storage path and media metadata', /getProductMedia\(p\.id\)/.test(products) && /storagePath: image\.storage_path/.test(products) && /mimeType: image\.mime_type/.test(products));
+check('Existing product image URLs are validated as HTTPS before saving', /Product image URL must be a valid HTTPS URL/.test(products) && /Every existing product image must use a valid HTTPS URL/.test(products));
+check('Rule collection keywords and manual collection order can be managed in admin', /Match any keywords/.test(collections) && /moveSelectedProduct/.test(collections) && /ArrowUp/.test(collections) && /ArrowDown/.test(collections));
+check('Mutation roles receive the minimal SELECT visibility required by PostgreSQL updates', /products_catalogue_mutation_read/.test(migration) && /categories_management_read/.test(migration) && /has_any_permission\(ARRAY\['catalogue\.read', 'catalogue\.create', 'catalogue\.update'\]\)/.test(migration));
+check('Database RLS/grant and function-privilege pgTAP coverage is included', /SELECT plan\(27\)/.test(dbTests) && /has_table_privilege\('anon'/.test(dbTests) && /has_function_privilege\('authenticated'/.test(dbTests) && /save_product_variants\(uuid,jsonb\)/.test(dbTests) && /SECURITY INVOKER/.test(dbTests));
+
+console.log(`\nPart 05 catalogue verification: ${passed} checks passed.`);

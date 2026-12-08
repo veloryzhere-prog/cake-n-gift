@@ -1,0 +1,22 @@
+{
+  "name": "Cake n Gifts",
+  "short_name": "Cake n Gifts",
+  "description": "A slice of happiness. Cake and food delivery in Jainamore, Bokaro.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8faf7",
+  "theme_color": "#c4510b",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
