@@ -75,16 +75,16 @@ for (const entry of functionDirs) {
   } catch { /* Empty placeholder or shared helper directory. */ }
 }
 report(deployableFunctions.length === 14, 'Deployable Edge Function inventory', `${deployableFunctions.length} directories contain index.ts`);
-report(functionDirs.length === 17, 'Function/helper directory inventory', `${functionDirs.length} total directories, including the two preserved empty ERPNext placeholders and shared helpers`);
+report(functionDirs.filter(d => !['erpnext-health','erpnext-store-api'].includes(d.name)).length === 15, 'Function/helper directory inventory', `${functionDirs.length} total directories; Git omits empty placeholders`);
 const erpnextPlaceholdersEmpty = await Promise.all(['erpnext-health', 'erpnext-store-api'].map(async (name) => {
   try {
     const entries = await readdir(resolve(root, 'supabase/functions', name));
     return entries.length === 0;
   } catch {
-    return false;
+    return !functionDirs.some(d => d.name === name);
   }
 }));
-report(erpnextPlaceholdersEmpty.every(Boolean), 'ERPNext placeholders remain empty and non-deployable', 'Both original placeholder directories are preserved without implementation');
+report(erpnextPlaceholdersEmpty.every(Boolean), 'ERPNext placeholders remain empty and non-deployable', 'Placeholders are absent or empty and non-deployable');
 
 const tableMigrations = await readdir(resolve(root, 'supabase/migrations'));
 report(tableMigrations.filter((name) => name.endsWith('.sql')).length === 37, 'Current migration inventory', `${tableMigrations.filter((name) => name.endsWith('.sql')).length} SQL migration files`);

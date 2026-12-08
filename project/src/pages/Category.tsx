@@ -3,5 +3,5 @@ import Products from './Products';
 
 export default function Category() {
   const { slug } = useParams();
-  return <Products key={slug} />;
+  return <Products key={slug} categorySlug={slug} />;
 }

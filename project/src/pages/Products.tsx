@@ -5,12 +5,14 @@ import { useCatalog } from '@/lib/commerce';
 import ProductCard from '@/components/ProductCard';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function Products() {
+export default function Products({ categorySlug }: { categorySlug?: string } = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { products, categories, loading, error } = useCatalog();
   const [showFilters, setShowFilters] = useState(false);
 
-  const selectedCategory = searchParams.get('category') || '';
+  const selectedCategory = searchParams.get('category') ?? categorySlug ?? '';
+  const availableOnly = searchParams.get('available') === '1';
+  const bestOnly = searchParams.get('best') === '1';
   const sortBy = searchParams.get('sort') || 'popular';
   const searchQuery = searchParams.get('q') || '';
   const maxPrice = searchParams.get('price') || '';
@@ -21,7 +23,7 @@ export default function Products() {
 
     if (selectedCategory) {
       const cat = categories.find((c) => c.slug === selectedCategory);
-      if (cat) result = result.filter((p) => p.category_id === cat.id);
+      result = cat ? result.filter((p) => p.category_id === cat.id) : [];
     }
 
     if (searchQuery) {
@@ -32,10 +34,12 @@ export default function Products() {
       );
     }
 
+    if (availableOnly) result = result.filter(p => p.stock > 0);
+    if (bestOnly) result = result.filter(p => p.is_bestseller);
     if (maxPrice) result = result.filter((p) => p.price <= parseFloat(maxPrice));
     if (minDiscount)
       result = result.filter(
-        (p) => ((p.mrp - p.price) / p.mrp) * 100 >= parseFloat(minDiscount)
+        (p) => (p.mrp > 0 ? ((p.mrp - p.price) / p.mrp) * 100 : 0) >= parseFloat(minDiscount)
       );
 
     switch (sortBy) {
@@ -46,7 +50,7 @@ export default function Products() {
         result.sort((a, b) => b.price - a.price);
         break;
       case 'discount':
-        result.sort((a, b) => (b.mrp - b.price) / b.mrp - (a.mrp - a.price) / a.mrp);
+        result.sort((a, b) => (b.mrp > 0 ? (b.mrp - b.price) / b.mrp : 0) - (a.mrp > 0 ? (a.mrp - a.price) / a.mrp : 0));
         break;
       case 'bestseller':
         result.sort((a, b) => Number(b.is_bestseller) - Number(a.is_bestseller));
@@ -59,11 +63,12 @@ export default function Products() {
     }
 
     return result;
-  }, [products, categories, selectedCategory, sortBy, searchQuery, maxPrice, minDiscount]);
+  }, [products, categories, selectedCategory, sortBy, searchQuery, maxPrice, minDiscount, availableOnly, bestOnly]);
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
-    if (value) next.set(key, value);
+    if (key === 'category' && !value && categorySlug) next.set(key, '');
+    else if (value) next.set(key, value);
     else next.delete(key);
     setSearchParams(next);
   };
@@ -104,14 +109,14 @@ export default function Products() {
         <input
           type="range"
           min="0"
-          max="1000"
+          max={Math.max(1000,Math.ceil(Math.max(0,...products.map(p=>p.price))/50)*50)}
           step="50"
-          value={maxPrice || '1000'}
+          value={maxPrice || String(Math.max(1000,Math.ceil(Math.max(0,...products.map(p=>p.price))/50)*50))}
           onChange={(e) => updateParam('price', e.target.value)}
           className="w-full accent-brand-green"
         />
         <div className="mt-1 text-sm text-gray-600">
-          Up to ₹{maxPrice || '1000'}
+          {maxPrice ? 'Up to ₹'+maxPrice : 'Any price'}
         </div>
       </div>
 
@@ -151,6 +156,8 @@ export default function Products() {
         <Link to="/offers" className="text-sm font-bold text-brand-green hover:text-green-800">Explore current offers</Link>
       </div>
 
+      <div className="cng-menu-search"><Search size={19}/><input aria-label="Search the food menu" placeholder="Search cakes, pizza, burgers…" value={searchQuery} onChange={e=>updateParam('q',e.target.value)}/>{searchQuery && <button type="button" aria-label="Clear search" onClick={()=>updateParam('q','')}><X size={18}/></button>}</div>
+      <div className="flex flex-wrap gap-2 mb-4 cng-quick-filters"><button aria-pressed={availableOnly} onClick={()=>updateParam('available',availableOnly?'':'1')}>Available now</button><button aria-pressed={bestOnly} onClick={()=>updateParam('best',bestOnly?'':'1')}>Bestsellers</button><Link to="/custom-cake">Custom cake ↗</Link></div>
       <div className="cng-menu-pills no-scrollbar mb-5 flex gap-2 overflow-x-auto pb-2"><button onClick={() => updateParam('category', '')} aria-pressed={!selectedCategory}>All items</button>{categories.map(c => <button key={c.id} onClick={() => updateParam('category', c.slug)} aria-pressed={selectedCategory === c.slug}>{c.name}</button>)}</div>
       <div className="flex gap-6">
         {/* Desktop sidebar */}

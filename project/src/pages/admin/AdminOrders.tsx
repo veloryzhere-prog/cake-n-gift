@@ -49,6 +49,9 @@ export default function AdminOrders() {
   const canUpdateOrders = hasPermission('orders.update');
   const canCancelOrders = hasPermission('orders.cancel');
   const [orders, setOrders] = useState<Order[]>([]);
+  const [kitchenView,setKitchenView] = useState(() => searchParams.get('view') === 'kitchen');
+  const [clock,setClock] = useState(Date.now());
+  useEffect(()=>{const timer=window.setInterval(()=>setClock(Date.now()),30000); return ()=>window.clearInterval(timer);},[]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [filter, setFilter] = useState(() => searchParams.get('status') || '');
@@ -286,8 +289,10 @@ export default function AdminOrders() {
 
   return (
     <div>
-      <div className="admin-page-heading-row"><div><p className="ds-eyebrow">Commerce operations</p><h1 className="admin-page-title">Orders</h1><p className="admin-page-description">Review orders, track payment status and move fulfilment forward.</p></div><span className="admin-page-meta">{orders.length.toLocaleString('en-IN')} loaded</span></div>
+      <div className="admin-page-heading-row"><div><p className="ds-eyebrow">Commerce operations</p><h1 className="admin-page-title">Kitchen & orders</h1><p className="admin-page-description">Review orders, track payment status and move fulfilment forward.</p></div><span className="admin-page-meta">{orders.length.toLocaleString('en-IN')} loaded</span></div>
 
+      <div className="cng-kitchen-toolbar"><button aria-pressed={!kitchenView} onClick={()=>setKitchenView(false)}>Order list</button><button aria-pressed={kitchenView} onClick={()=>setKitchenView(true)}>Kitchen board</button><button onClick={()=>void load()}>Refresh orders</button></div>
+      {kitchenView && !loading && !loadError && <section aria-label="Kitchen board" className="cng-kitchen-board">{['Pending','Confirmed','Preparing','Ready for Delivery'].map(stage=>{const queue=orders.filter(o=>o.status===stage).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at));return <div key={stage} className="cng-kitchen-lane"><h2>{stage}<span>{queue.length}</span></h2>{queue.length===0 && <p className="text-xs text-gray-500 p-3">No orders in this stage</p>}{queue.map(o=><button key={o.id} onClick={()=>void openOrder(o)} className="cng-kitchen-ticket"><strong>#{o.order_number}</strong><span>{Math.max(0,Math.floor((clock-Date.parse(o.created_at))/60000))} min since placed</span><span>{formatPrice(o.total)} · {o.payment_status}</span><small>Open order & actions →</small></button>)}</div>})}</section>}
       <SavedViewsBar scope="orders" userId={userId} currentValue={{ filter, search }} onApply={(view) => { setFilter(view.filter || ''); setSearch(view.search || ''); setCurrentPage(1); }} />
       <div className="mb-4 flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[200px]">

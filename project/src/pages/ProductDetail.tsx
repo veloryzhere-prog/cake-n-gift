@@ -10,6 +10,7 @@ import ProductCard from '@/components/ProductCard';
 import { useCatalog } from '@/lib/commerce';
 import { useDevSettings } from '@/lib/useStoreConfig';
 import { MAX_CART_QUANTITY } from '@/lib/cartRules';
+import { foodImage } from '@/lib/foodBrand';
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -21,7 +22,7 @@ export default function ProductDetail() {
   const [qty, setQty] = useState(1);
   const [activeImage, setActiveImage] = useState<string | null>(null);
   const product = products.find((item) => item.id === id) ?? null;
-  const gallery = (product?.images?.length ? product.images : product?.image ? [product.image] : [])
+  const gallery = (product?.images?.length ? product.images : product?.image ? [product.image] : product && foodImage(product.name) ? [foodImage(product.name)!] : [])
     .filter((image) => Boolean(image));
   const selectedImage = activeImage && gallery.includes(activeImage) ? activeImage : gallery[0] ?? null;
   const categoryName = categories.find((category) => category.id === product?.category_id)?.name ?? product?.category_id ?? 'Uncategorized';
@@ -111,7 +112,7 @@ export default function ProductDetail() {
         >
           <div className="aspect-square">
             {selectedImage ? (
-              <img src={selectedImage} alt={product.name} className="h-full w-full object-cover" />
+              <img src={selectedImage} alt={product.image || product.images?.length ? product.name : 'Illustrative food photo'} className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full items-center justify-center bg-green-50 text-green-700/40">
                 <ShoppingCart aria-hidden="true" className="h-16 w-16" strokeWidth={1.4} />

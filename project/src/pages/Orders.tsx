@@ -5,9 +5,24 @@ import { supabase } from '@/lib/supabase';
 import { useStore } from '@/store/StoreContext';
 import type { Order, OrderItem } from '@/lib/types';
 import { formatPrice } from '@/lib/utils';
+import { useCatalog } from '@/lib/commerce';
 
 export default function Orders() {
-  const { userId } = useStore();
+  const { userId, addToCart, cart, setCartOpen, showToast } = useStore();
+  const { products, loading: catalogLoading, error: catalogError } = useCatalog();
+  const repeat = (orderId: string) => {
+    let added = 0, skipped = 0;
+    for (const line of items[orderId] || []) {
+      const product = products.find(p=>p.id === line.product_id);
+      if (!product) { skipped++; continue; }
+      const existing = cart.find(c=>c.product.id===product.id)?.quantity || 0;
+      const qty = Math.min(line.quantity, Math.max(0,product.stock-existing));
+      if (qty>0) { addToCart(product,qty); added++; }
+      if(qty<line.quantity) skipped++;
+    }
+    if(added) setCartOpen(true);
+    if(skipped || !added) showToast(skipped?'Some items or quantities are no longer available. Review your basket.':'No items available to reorder.', 'error');
+  };
   const [orders, setOrders] = useState<Order[]>([]);
   const [items, setItems] = useState<Record<string, OrderItem[]>>({});
   const [loading, setLoading] = useState(true);
@@ -73,10 +88,9 @@ export default function Orders() {
       ) : (
         <div className="space-y-4">
           {orders.map((order) => (
-            <Link
-              key={order.id}
+            <article key={order.id} className="rounded-2xl surface surface-hover"><Link
               to={`/orders/${order.id}`}
-              className="block rounded-2xl surface surface-hover p-5"
+              className="block p-5"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -106,7 +120,7 @@ export default function Orders() {
                   View Order <ChevronRight className="h-4 w-4" />
                 </span>
               </div>
-            </Link>
+            </Link>{order.status === 'Delivered' && <div className="border-t border-gray-100 p-4 flex items-center justify-between gap-3"><span className="text-xs text-gray-500">Current menu prices apply</span><button type="button" disabled={catalogLoading || Boolean(catalogError) || !items[order.id]?.length} onClick={()=>repeat(order.id)} className="btn-outline-cta rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-40"><RefreshCw className="inline h-4 w-4 mr-1"/> Order again</button></div>}</article>
           ))}
         </div>
       )}
