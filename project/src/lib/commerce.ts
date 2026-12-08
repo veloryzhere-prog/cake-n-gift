@@ -75,10 +75,16 @@ export async function saveProduct(product: Partial<Product> & Pick<Product, 'nam
     is_bestseller: Boolean(product.is_bestseller),
     catalogue_status: product.catalogue_status ?? (product.is_active === false ? 'draft' : 'published'),
     is_active: product.catalogue_status ? product.catalogue_status === 'published' : (product.is_active ?? true),
+    ...(product.option_group !== undefined || product.option_label !== undefined ? {option_group: product.option_group?.trim().toLowerCase() || null, option_label: product.option_label?.trim() || null} : {}),
     seo_title: product.seo_title?.trim() || null,
     seo_description: product.seo_description?.trim() || null,
     search_keywords: (product.search_keywords || []).map((keyword) => keyword.trim()).filter(Boolean).slice(0, 30),
   };
+  if (product.option_group !== undefined || product.option_label !== undefined) {
+    const group = product.option_group?.trim().toLowerCase() || '';
+    const label = product.option_label?.trim() || '';
+    if (Boolean(group) !== Boolean(label) || (group && !/^[a-z0-9][a-z0-9-]{0,79}$/.test(group)) || label.length > 80) throw new Error('Enter both an option group slug and an option label, or leave both blank.');
+  }
   if (!payload.name || !Number.isFinite(payload.price) || payload.price < 0 ||
       !Number.isFinite(payload.mrp) || payload.mrp < payload.price ||
       !Number.isFinite(payload.cost_price) || payload.cost_price < 0) {

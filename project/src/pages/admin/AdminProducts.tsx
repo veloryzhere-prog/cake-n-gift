@@ -109,7 +109,7 @@ export default function AdminProducts() {
   const [form, setForm] = useState({
     name: '', brand: '', category_id: '', description: '', image: '', source_url: '',
     unit: '', mrp: '', price: '', sku: '', barcode: '', cost_price: '', is_bestseller: false,
-    catalogue_status: 'draft' as 'draft' | 'published' | 'archived', seo_title: '', seo_description: '', search_keywords: '',
+    catalogue_status: 'draft' as 'draft' | 'published' | 'archived', seo_title: '', seo_description: '', search_keywords: '', option_group: '', option_label: '',
   });
   const [imageSelections, setImageSelections] = useState<ProductImageSelection[]>([]);
   const [variants, setVariants] = useState<ProductVariantInput[]>([]);
@@ -195,6 +195,7 @@ export default function AdminProducts() {
       seo_title: product.seo_title || '',
       seo_description: product.seo_description || '',
       search_keywords: (product.search_keywords || []).join(', '),
+      option_group: product.option_group || '', option_label: product.option_label || '',
     });
     setImportMessage('');
     setMarketplaceReferencePrice(null);
@@ -209,7 +210,7 @@ export default function AdminProducts() {
     setMediaLoading(false);
     setMediaLoadError('');
     setEditing(null);
-    setForm({ name: '', brand: '', category_id: '', description: '', image: '', source_url: '', unit: '', mrp: '', price: '', sku: '', barcode: '', cost_price: '', is_bestseller: false, catalogue_status: 'draft', seo_title: '', seo_description: '', search_keywords: '' });
+    setForm({ name: '', brand: '', category_id: '', description: '', image: '', source_url: '', unit: '', mrp: '', price: '', sku: '', barcode: '', cost_price: '', is_bestseller: false, catalogue_status: 'draft', seo_title: '', seo_description: '', search_keywords: '', option_group: '', option_label: '' });
     setImportMessage('');
     setMarketplaceReferencePrice(null);
     setIncludeMarketplaceContent(false);
@@ -518,6 +519,7 @@ export default function AdminProducts() {
         cost_price: costPrice,
         is_bestseller: form.is_bestseller,
         catalogue_status: form.catalogue_status,
+        option_group: form.option_group, option_label: form.option_label,
         seo_title: form.seo_title,
         seo_description: form.seo_description,
         search_keywords: form.search_keywords.split(',').map((keyword) => keyword.trim()).filter(Boolean).slice(0, 30),
@@ -871,7 +873,7 @@ export default function AdminProducts() {
               </div>
               <input placeholder="Product Name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500 sm:col-span-2" />
               <input placeholder="Brand" value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} className="rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500" />
-              <input placeholder="Unit (e.g. 1 L)" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500" />
+              <input placeholder="Size / unit (e.g. 500 g, 8 inch)" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500" />
               <select value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })} className="rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500 sm:col-span-2">
                 <option value="">Select Category</option>
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -951,7 +953,7 @@ export default function AdminProducts() {
               </section>
               <textarea placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} className="rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500 sm:col-span-2" />
               <div className="sm:col-span-2 grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
-                <div><label htmlFor="catalogue-status" className="mb-1 block text-xs font-semibold text-gray-600">Publication status</label><select id="catalogue-status" value={form.catalogue_status} onChange={(event) => setForm((current) => ({ ...current, catalogue_status: event.target.value as 'draft' | 'published' | 'archived' }))} className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500"><option value="draft">Draft — hidden from customers</option><option value="published">Published — visible in catalogue</option><option value="archived">Archived — retained, not sellable</option></select></div>
+                <div className="sm:col-span-2 rounded-xl border border-orange-200 bg-orange-50/50 p-3"><h3 className="font-semibold text-gray-900 text-sm">Purchasable size & flavour options</h3><p className="mt-1 text-xs text-gray-600">Create each purchasable option as its own product with unique SKU, price and stock. Use the same group slug to connect them on the menu.</p><div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold">Group slug<input maxLength={80} value={form.option_group} onChange={e=>setForm(current=>({...current,option_group:e.target.value}))} placeholder="chocolate-cake" className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"/></label><label className="text-xs font-semibold">Customer option label<input maxLength={80} value={form.option_label} onChange={e=>setForm(current=>({...current,option_label:e.target.value}))} placeholder="500 g / chocolate" className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"/></label></div></div><div><label htmlFor="catalogue-status" className="mb-1 block text-xs font-semibold text-gray-600">Publication status</label><select id="catalogue-status" value={form.catalogue_status} onChange={(event) => setForm((current) => ({ ...current, catalogue_status: event.target.value as 'draft' | 'published' | 'archived' }))} className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500"><option value="draft">Draft — hidden from customers</option><option value="published">Published — visible in catalogue</option><option value="archived">Archived — retained, not sellable</option></select></div>
                 <div><label htmlFor="seo-title" className="mb-1 block text-xs font-semibold text-gray-600">SEO title</label><input id="seo-title" maxLength={70} value={form.seo_title} onChange={(event) => setForm((current) => ({ ...current, seo_title: event.target.value }))} placeholder="Search title (optional)" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500" /></div>
                 <div className="sm:col-span-2"><label htmlFor="seo-description" className="mb-1 block text-xs font-semibold text-gray-600">SEO description</label><textarea id="seo-description" maxLength={180} rows={2} value={form.seo_description} onChange={(event) => setForm((current) => ({ ...current, seo_description: event.target.value }))} placeholder="Short search-result description" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500" /></div>
                 <div className="sm:col-span-2"><label htmlFor="product-keywords" className="mb-1 block text-xs font-semibold text-gray-600">Search keywords</label><input id="product-keywords" value={form.search_keywords} onChange={(event) => setForm((current) => ({ ...current, search_keywords: event.target.value }))} placeholder="apple, fresh fruit, seasonal (comma-separated)" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-500" /></div>

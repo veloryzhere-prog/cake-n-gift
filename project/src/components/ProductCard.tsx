@@ -86,7 +86,7 @@ export default function ProductCard({ product }: { product: Product }) {
           </h3>
         </Link>
         <p className="mt-1 truncate text-xs text-gray-500">
-          <span className="cng-veg-mini" aria-label="Vegetarian menu">●</span> {product.unit || '1 item'} {product.brand && `· ${product.brand}`}
+          <span className="cng-veg-mini" aria-label="Vegetarian menu">●</span> {product.option_label || product.unit || '1 item'} {product.brand && `· ${product.brand}`}
         </p>
 
         <div className="mt-2 flex min-h-5 items-center gap-1.5">

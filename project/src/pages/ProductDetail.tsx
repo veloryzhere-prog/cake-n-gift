@@ -25,12 +25,14 @@ export default function ProductDetail() {
     .filter((image) => Boolean(image));
   const selectedImage = activeImage && gallery.includes(activeImage) ? activeImage : gallery[0] ?? null;
   const categoryName = categories.find((category) => category.id === product?.category_id)?.name ?? product?.category_id ?? 'Uncategorized';
+  const options = product?.option_group ? products.filter(item => item.option_group === product.option_group && item.category_id === product.category_id).sort((a,b)=>a.price-b.price || a.name.localeCompare(b.name)) : [];
   const related = products
     .filter((item) => item.category_id === product?.category_id && item.id !== id)
     .slice(0, 5);
 
   useEffect(() => {
     setActiveImage(null);
+    setQty(1);
   }, [id]);
 
   useEffect(() => {
@@ -151,6 +153,8 @@ export default function ProductDetail() {
             )}
           </div>
           <h1 className="mt-2 text-2xl font-bold text-gray-900">{product.name}</h1>
+          {options.length > 1 && <section className="cng-option-picker" aria-label="Choose size or flavour"><h2>Choose your option</h2><p>Each option has its own price and availability.</p><div className="cng-option-grid">{options.map(option=><Link key={option.id} to={`/products/${option.id}`} aria-current={option.id===product.id?'true':undefined} className="cng-option" ><span>{option.option_label || option.unit || option.name}</span><strong>{formatPrice(option.price)}</strong>{option.stock<=0 && <small>Sold out</small>}</Link>)}</div></section>}
+          {/cake|pizza/i.test(categoryName) && <Link className="mt-3 inline-flex text-sm font-semibold text-orange-800 underline underline-offset-4" to={/cake/i.test(categoryName)?'/custom-cake':'/help'}>{/cake/i.test(categoryName)?'Request a personalised cake':'Ask about toppings or special requests'} →</Link>}
           <p className="mt-1 text-sm text-gray-500">{product.unit}</p>
 
           <div className="mt-4 flex items-end gap-3">

@@ -90,6 +90,8 @@ export type Product = {
   seo_title?: string | null;
   seo_description?: string | null;
   search_keywords?: string[];
+  option_group?: string | null;
+  option_label?: string | null;
   is_bestseller: boolean;
   rating: number;
   created_at: string;
