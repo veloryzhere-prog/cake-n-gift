@@ -8,3 +8,6 @@ The CI workflow runs the Wrangler dry-run before Chromium tests. It does not dep
 
 ## Workers redirect compatibility
 The old Pages-style `/* /index.html 200` rule was removed from `project/public/_redirects` because Workers rejected it as an infinite loop (API error 100324). The Wrangler SPA fallback replaces it. Do not reintroduce the catch-all rule. Vite's normal clean build removes stale copies in `dist`; CI rejects a regenerated `_redirects` file before the Wrangler dry-run. Cloudflare Pages also offers its own default SPA fallback when no top-level 404.html is present.
+
+## Blank storefront prevention
+The app now checks public backend variables before loading the Supabase-dependent React application. Without valid configuration, the root displays a read-only printed menu, contact details and external merchant links; no backend requests, sign-in, cart or orders are simulated. Import or render errors also show this fallback. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Workers **Settings → Builds → Build variables and secrets**, not only runtime bindings, and redeploy. Do not reuse the Daily Shop project.

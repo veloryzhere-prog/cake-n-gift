@@ -35,6 +35,13 @@ jobs:
         run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Build without backend variables for startup regression
+        run: npm run build -- --outDir dist-unconfigured
+        env:
+          VITE_SUPABASE_URL: ''
+          VITE_SUPABASE_ANON_KEY: ''
+      - name: Verify no-config startup and protected routes
+        run: npx playwright test --config=playwright.unconfigured.config.mjs
       - name: Test rendered storefront with isolated fixtures
         run: npx playwright test --config=playwright.config.mjs
       - uses: actions/upload-artifact@v4

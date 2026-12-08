@@ -16,7 +16,7 @@ const authHydration = store.slice(store.indexOf('const hydrateAuthState'), store
 const login = read('src/pages/admin/AdminLogin.tsx');
 const functionCode = read('supabase/functions/admin-auth/index.ts');
 const guide = read('../ADMIN_SETUP_GUIDE.md');
-const redirects = read('public/_redirects');
+const wrangler = JSON.parse(read('../wrangler.jsonc'));
 const vercel = JSON.parse(read('vercel.json'));
 const rbacMigration = read('supabase/migrations/20261116100000_staff_rbac_and_access_control.sql');
 
@@ -29,7 +29,7 @@ check('ProtectedRoute provides an explicit retry action', guard.includes('refres
 check('Admin login invokes the server-side admin-auth Edge Function', login.includes("functions.invoke('admin-auth'"));
 check('Edge Function requires server-side admin secrets and service credentials', functionCode.includes('ADMIN_ACCESS_CODE') && functionCode.includes('ADMIN_EMAIL') && functionCode.includes('SUPABASE_SERVICE_ROLE_KEY'));
 check('RBAC migration defines the access context RPC', rbacMigration.includes('CREATE OR REPLACE FUNCTION public.get_my_access_context()'));
-check('Netlify/Pages history fallback exists', existsSync(resolve(root, 'public/_redirects')) && redirects.includes('/* /index.html 200'));
+check('Cloudflare Workers history fallback exists without conflicting redirects', !existsSync(resolve(root,'public/_redirects')) && wrangler.assets?.not_found_handling === 'single-page-application' && wrangler.assets?.directory === './project/dist');
 check('Vercel history fallback exists', Array.isArray(vercel.rewrites) && vercel.rewrites.some((item) => item.destination === '/index.html'));
 check('Admin setup guide documents the current code-entry flow and Edge Function secrets', guide.includes('/admin/login') && guide.includes('ADMIN_ACCESS_CODE') && guide.includes('admin-auth'));
 
