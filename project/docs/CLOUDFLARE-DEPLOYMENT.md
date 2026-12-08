@@ -5,3 +5,6 @@ Use repository root `/`, production branch `main`, build command `npm run build`
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as build-time variables using the dedicated Cake n Gifts project (public client key only). Do not use Daily Shop production credentials or the service-role key. A successful asset deployment does not establish backend readiness. Existing security advisory warnings are separate from the Wrangler auto-configuration failure; review dependency advisories independently.
 
 The CI workflow runs the Wrangler dry-run before Chromium tests. It does not deploy to the Cloudflare account.
+
+## Workers redirect compatibility
+The old Pages-style `/* /index.html 200` rule was removed from `project/public/_redirects` because Workers rejected it as an infinite loop (API error 100324). The Wrangler SPA fallback replaces it. Do not reintroduce the catch-all rule. Vite's normal clean build removes stale copies in `dist`; CI rejects a regenerated `_redirects` file before the Wrangler dry-run. Cloudflare Pages also offers its own default SPA fallback when no top-level 404.html is present.

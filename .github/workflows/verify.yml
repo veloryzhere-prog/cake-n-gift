@@ -26,6 +26,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://example.invalid
           VITE_SUPABASE_ANON_KEY: build-only-placeholder
+      - name: Reject legacy SPA rewrites in Worker assets
+        run: test ! -e dist/_redirects
       - name: Verify Cloudflare Workers deployment configuration (dry run)
         working-directory: .
         run: npx --yes wrangler@4.171.1 deploy --dry-run --outdir /tmp/cng-worker-dry-run
