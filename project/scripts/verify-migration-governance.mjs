@@ -56,7 +56,7 @@ function warn(label, detail = '') {
   console.warn(`WARN ${label}${detail ? ` — ${detail}` : ''}`);
 }
 
-report(names.length === 35, 'Current migration inventory', `${names.length} SQL files`);
+report(names.length === 37, 'Current migration inventory', `${names.length} SQL files`);
 report(names.every((name, index) => index === 0 || names[index - 1].localeCompare(name) <= 0), 'Migrations have deterministic lexical order');
 
 const seenVersions = new Set();
@@ -99,8 +99,10 @@ const allowedAdditions = new Set([
   '20261117170000_part_07_checkout_payments_finance.sql',
   '20261117190000_part_08_delivery_logistics.sql',
   '20261117200000_part_09_10_growth_storefront_studio.sql',
+  '20261208220000_cake_n_gifts_configuration.sql',
+  '20261208221000_cake_n_gifts_purchasable_options.sql',
 ]);
-report(names.every((name) => historicalBaseline.has(name) || allowedAdditions.has(name)), 'Only the approved Part 03, Part 05–08 and Part 09–10 migrations were added', 'unexpected migration files require architecture review');
+report(names.every((name) => historicalBaseline.has(name) || allowedAdditions.has(name)), 'Only approved historical and Cake n Gifts additive migrations were added', 'unexpected migration files require architecture review');
 
 const uniqueSkuOne = await readFile(path.join(dir, '20260814170645_add_sku_unique.sql'), 'utf8');
 const uniqueSkuTwo = await readFile(path.join(dir, '20260818000100_add_unique_sku.sql'), 'utf8');

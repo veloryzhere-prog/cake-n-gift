@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {readFileSync as read} from 'node:fs';
+const load=p=>read(p,'utf8');
+const menu=JSON.parse(load('public/cng/review-menu.json'));
+const seed=load('supabase/seed-cake-n-gifts.sql');
+assert.equal(menu.length,38);
+assert.equal(new Set(menu.map(x=>x.sku)).size,38);
+for(const row of menu){assert.ok(seed.includes("'"+row.sku+"'"));assert.ok(Number.isFinite(row.price)&&row.price>0)}
+assert.ok(seed.includes("0,3,false,'draft'"));
+assert.ok(seed.includes("IF EXISTS (SELECT 1 FROM public.orders)"));
+assert.ok(seed.includes("store_lat=NULL,store_lng=NULL"));
+assert.equal((seed.match(/'ad','homepage_hero'/g)||[]).length,3);
+const schema=load('supabase/migrations/20261208221000_cake_n_gifts_purchasable_options.sql');
+assert.ok(schema.includes('cng_product_option_pair'));
+const detail=load('src/pages/ProductDetail.tsx');
+assert.ok(detail.includes('item.option_group === product.option_group'));
+assert.ok(detail.includes('addToCart(product, qty)'));
+assert.ok(load('src/pages/admin/AdminProducts.tsx').includes('option_group: form.option_group'));
+assert.ok(load('src/lib/commerce.ts').includes('product.option_group?.trim().toLowerCase()'));
+const env=load('supabase/.env.example');
+assert.ok(env.includes('ADMIN_ACCESS_CODE=replace_with_unique_secret'));
+assert.ok(env.includes('DEVELOPER_ACCESS_CODE=replace_with_unique_secret'));
+console.log('Cake n Gifts configuration, draft menu, paused promotions and SKU-option static checks passed. Database and browser verification remain separate.');

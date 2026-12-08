@@ -87,7 +87,7 @@ const erpnextPlaceholdersEmpty = await Promise.all(['erpnext-health', 'erpnext-s
 report(erpnextPlaceholdersEmpty.every(Boolean), 'ERPNext placeholders remain empty and non-deployable', 'Both original placeholder directories are preserved without implementation');
 
 const tableMigrations = await readdir(resolve(root, 'supabase/migrations'));
-report(tableMigrations.filter((name) => name.endsWith('.sql')).length === 35, 'Current migration inventory', `${tableMigrations.filter((name) => name.endsWith('.sql')).length} SQL migration files`);
+report(tableMigrations.filter((name) => name.endsWith('.sql')).length === 37, 'Current migration inventory', `${tableMigrations.filter((name) => name.endsWith('.sql')).length} SQL migration files`);
 
 console.log(`\nPart 01 architecture verification: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exitCode = 1;
