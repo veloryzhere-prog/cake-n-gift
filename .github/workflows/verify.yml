@@ -26,3 +26,18 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://example.invalid
           VITE_SUPABASE_ANON_KEY: build-only-placeholder
+      - name: Install browser test tooling
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test rendered storefront with isolated fixtures
+        run: npx playwright test --config=playwright.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cake-n-gifts-browser-report
+          path: |
+            project/browser-screenshots/
+            project/playwright-report/
+            project/test-results/
+          if-no-files-found: warn
