@@ -36,6 +36,7 @@ import ProductCard from '@/components/ProductCard';
 import { foodImage } from '@/lib/foodBrand';
 import FoodDiscovery from '@/components/FoodDiscovery';
 import EditorialFoodHero from '@/components/EditorialFoodHero';
+import EditorialMenu from '@/components/EditorialMenu';
 import { discountPercent, formatPrice } from '@/lib/utils';
 import { getPublishedCollections, useCatalog } from '@/lib/commerce';
 import { isCampaignCurrent, isCampaignReadyForStorefront } from '@/lib/campaigns';
@@ -395,6 +396,7 @@ export default function Home() {
         </section>
       )}
 
+      {!isStudioPreview && showCategories && <EditorialMenu products={products} categories={categories} order={sectionOrder('categories', 2) + 0.2} loading={catalogLoading}/>}
       {/* Food discovery, following the original hero and before product grids */}
       {showCategories && <FoodDiscovery order={sectionOrder('categories', 2) + 0.1} categories={categories} />}
       {/* CATEGORIES */}
