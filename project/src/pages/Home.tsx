@@ -35,6 +35,7 @@ import { useManagedImage } from '@/lib/useImageSlots';
 import ProductCard from '@/components/ProductCard';
 import { foodImage } from '@/lib/foodBrand';
 import FoodDiscovery from '@/components/FoodDiscovery';
+import EditorialFoodHero from '@/components/EditorialFoodHero';
 import { discountPercent, formatPrice } from '@/lib/utils';
 import { getPublishedCollections, useCatalog } from '@/lib/commerce';
 import { isCampaignCurrent, isCampaignReadyForStorefront } from '@/lib/campaigns';
@@ -285,8 +286,14 @@ export default function Home() {
   return (
     <div className="cng-store-home min-h-screen app-bg flex flex-col" onClick={handleStudioPreviewClick}>
       <style>{`@keyframes tdsFade{from{opacity:0}to{opacity:1}}@keyframes tdsFadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}@keyframes tdsFadeDown{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:translateY(0)}}@keyframes tdsSlideLeft{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:translateX(0)}}@keyframes tdsSlideRight{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:translateX(0)}}@keyframes tdsZoom{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}@keyframes tdsPop{0%{opacity:0;transform:scale(.86)}70%{transform:scale(1.025)}100%{opacity:1;transform:scale(1)}}@keyframes tdsBlur{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:blur(0)}}@keyframes tdsReveal{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}[data-cms-motion-trigger="scroll"]:not([data-motion-visible="true"]){animation-play-state:paused!important}[data-cms-section]{transition:outline-color .16s ease}${isStudioPreview ? '[data-cms-section]{cursor:pointer}[data-cms-section][data-studio-selected="true"]{outline:2px solid #42945a;outline-offset:-2px}[data-cms-section]:hover{outline:1px dashed #80ad87;outline-offset:-2px}' : ''}@media(prefers-reduced-motion:reduce){[data-cms-section]{animation:none!important;transition:none!important;scroll-behavior:auto!important}}`}</style>
-      {/* HERO */}
-      {(heroSection?.is_enabled ?? true) && (
+      {/* Reference-led hero; legacy studio draft remains editable */}
+      {!isStudioPreview && (heroSection?.is_enabled ?? true) && (
+        <section style={{ order: sectionOrder('hero', 1), ...motionStyleFor('hero') }} data-cms-section="hero" data-cms-motion-trigger={motionConfigFor('hero').trigger}>
+          <EditorialFoodHero title={heroTitle} subtitle={heroSubtitle} description={heroDescription} image={activeHeroImageUrl} ctaLabel={heroSection?.cta_label || 'Explore menu'} ctaUrl={heroSection?.cta_url || '/products'} categories={categories} offers={offers}/>
+        </section>
+      )}
+      {/* HERO — visual CMS draft preview */}
+      {isStudioPreview && (heroSection?.is_enabled ?? true) && (
         <section style={{ order: sectionOrder('hero', 1), ...motionStyleFor('hero') }} data-cms-section="hero" data-cms-motion-trigger={motionConfigFor('hero').trigger} data-studio-selected={isStudioPreview && previewSelectedId === 'hero' ? 'true' : 'false'} className="relative overflow-hidden bg-[#ffffff] px-4 py-5 sm:py-8">
           <div className="relative mx-auto max-w-7xl">
             <div className="relative overflow-hidden rounded-[2rem] cng-hero cng-hero-v2 bg-[#fff0df] ring-1 ring-[#f6d9bf]">
