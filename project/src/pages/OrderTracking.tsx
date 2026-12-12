@@ -8,6 +8,7 @@ import type { Order, OrderItem } from '@/lib/types';
 
 type DeliveryTimelineEvent = { id: string; title: string; description: string | null; location: string | null; occurred_at: string; event_code: string };
 import { formatPrice } from '@/lib/utils';
+import OrderProgress from '@/components/restaurant/OrderProgress';
 
 const TIMELINE = [
   { key: 'Pending', label: 'Order received', icon: CheckCircle2 },
@@ -210,6 +211,7 @@ export default function OrderTracking() {
         <ArrowLeft className="h-4 w-4" /> Back to Orders
       </Link>
 
+      {order.id !== 'guest' && <OrderProgress order={order}/>}
       <div className="ds-card p-5 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
